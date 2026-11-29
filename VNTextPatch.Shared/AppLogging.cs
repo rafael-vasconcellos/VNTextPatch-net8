@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -18,6 +19,11 @@ namespace VNTextPatch.Shared
                     ServiceDescriptor.Singleton<ConsoleFormatter, PlainConsoleFormatter>()
                 );
             });
+
+        static AppLogging()
+        {
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => LoggerFactory.Dispose();
+        }
 
         public static ILogger<T> CreateLogger<T>() => LoggerFactory.CreateLogger<T>();
 
