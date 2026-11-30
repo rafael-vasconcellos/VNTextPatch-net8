@@ -62,11 +62,6 @@ namespace VNTextPatch.Shared.Util
             return width;
         }
 
-        protected override int LineWidth
-        {
-            get;
-        }
-
         public override void Dispose()
         {
             NativeMethods.ReleaseDC(IntPtr.Zero, _dc);

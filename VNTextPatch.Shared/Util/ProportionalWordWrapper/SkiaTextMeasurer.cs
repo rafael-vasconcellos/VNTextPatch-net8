@@ -33,6 +33,8 @@ namespace VNTextPatch.Shared.Util
                 IsAntialias = true
             };
 
+            LineWidth = lineWidth;
+
             _cacheEnabled = true;
 
             if (_cacheEnabled)
@@ -50,11 +52,6 @@ namespace VNTextPatch.Shared.Util
 
             // SkiaSharp já aplica kerning automaticamente
             return (int)Math.Ceiling(MeasureText(substring));
-        }
-
-        protected override int LineWidth
-        {
-            get;
         }
 
         public override void Dispose()

@@ -14,4 +14,8 @@
   <ProportionalFontBold>false</ProportionalFontBold>
   <ProportionalLineWidth>1000</ProportionalLineWidth>
   <SecondaryProportionalLineWidth>670</SecondaryProportionalLineWidth>
+  
+  <MonospacePaddedWrap>false</MonospacePaddedWrap>
+  <MonospacePaddingColumns>51</MonospacePaddingColumns>
+  <MonospacePaddingMargin>2</MonospacePaddingMargin>
 </settings>

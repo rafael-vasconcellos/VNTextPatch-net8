@@ -98,6 +98,18 @@ namespace VNTextPatch.Shared.Util
                     new XElement(
                         "SecondaryProportionalLineWidth",
                         DefaultAppSettings.SecondaryProportionalLineWidth
+                    ),
+                    new XElement(
+                        "MonospacePaddedWrap",
+                        DefaultAppSettings.MonospacePaddedWrap
+                    ),
+                    new XElement(
+                        "MonospacePaddingColumns",
+                        DefaultAppSettings.MonospacePaddingColumns
+                    ),
+                    new XElement(
+                        "MonospacePaddingMargin",
+                        DefaultAppSettings.MonospacePaddingMargin
                     )
                 )
             );
@@ -120,5 +132,8 @@ namespace VNTextPatch.Shared.Util
         public static int ProportionalLineWidth = 1000;
         public static int SecondaryProportionalLineWidth = 670;
         public static int MonospaceCharactersPerLine = 60;
+        public static bool MonospacePaddedWrap = false;
+        public static int MonospacePaddingColumns = 51;
+        public static int MonospacePaddingMargin = 2;
     }
 }
