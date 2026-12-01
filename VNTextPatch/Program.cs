@@ -344,6 +344,16 @@ namespace VNTextPatch
             Console.WriteLine($"    <patched>    folder to receive patched game files");
             Console.WriteLine($"    <spreadsheetId>    ID of a Google Docs spreadsheet\n");
 
+            Console.WriteLine($"Packing:\n");
+            Console.WriteLine($"{assemblyName} listfiles <packedfile>");
+            Console.WriteLine($"    options:     --recursive");
+            Console.WriteLine($"{assemblyName} unpacklocal <packedfile> <output dir> <path to extract>");
+            Console.WriteLine($"{assemblyName} packlocal <source dir> <packedfile>\n");
+            Console.WriteLine($"    <packedfile>     Packed file to Unpack/Create/Browse");
+            Console.WriteLine($"    <output dir>     Directory to put the unpacked files");
+            Console.WriteLine($"    <path to extract>     Optional: Select the files to be unpacked. Performs a partial unpack");
+            Console.WriteLine($"    <source dir>          Directory to be packed\n");
+
             Console.WriteLine($"Excel:\n");
             Console.WriteLine($"{assemblyName} extractlocal <source> <script.xlsx>");
             Console.WriteLine($"{assemblyName} insertlocal <source> <script.xlsx> <patched>\n");
