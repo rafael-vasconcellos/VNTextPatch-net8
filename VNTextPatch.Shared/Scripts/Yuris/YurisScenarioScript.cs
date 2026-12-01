@@ -18,6 +18,10 @@ namespace VNTextPatch.Shared.Scripts.Yuris
         private byte _gosubCommandId;
         private byte _cgCommandId;
 
+        // Colunas de padding por tipo de texto (só valem com MonospacePaddedWrap ligado)
+        private const int NarrationColumns = 51;
+        private const int DialogueColumns = 49;
+
         private byte[] _data = [];
         private uint _key;
 
@@ -158,7 +162,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
                 if (!stringEnumerator.MoveNext())
                     throw new InvalidDataException("Not enough lines in translated script");
 
-                string text = MonospaceWordWrapper.Default.Wrap(stringEnumerator.Current.Text);
+                string text = MonospaceWordWrapper.WrapConfigured(stringEnumerator.Current.Text, DialogueColumns);
                 if (text.StartsWith("「") ||
                     text.StartsWith("『") ||
                     text.StartsWith("（"))
@@ -172,7 +176,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
             }
             else
             {
-                return MonospaceWordWrapper.Default.Wrap(stringEnumerator.Current.Text);
+                return MonospaceWordWrapper.WrapConfigured(stringEnumerator.Current.Text, NarrationColumns);
             }
         }
 
