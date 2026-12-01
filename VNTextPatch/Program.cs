@@ -113,6 +113,8 @@ namespace VNTextPatch
             if (!TryParseLocalPath(inputPath, options.Format, out inputLocation))
                 return;
 
+            if (Directory.Exists(outputPath) && Directory.EnumerateFileSystemEntries(outputPath).Any())
+                Directory.Delete(outputPath, recursive: true);
             if (!Directory.Exists(outputPath) && IsValidDirectoryPath(outputPath)) 
                 Directory.CreateDirectory(outputPath);
 
