@@ -40,6 +40,7 @@ Base fork: [hentaitaku/VNTranslationTools](https://github.com/hentaitaku/VNTrans
 + add `MarkdownScriptCollection` for handling the YAML/YML wrapped in markdown with VNDB data
 + add YU-RIS V2 and V5 configuration (yscfg)
 + enhance YU-RIS files parsing
++ Implement spacing-based padding for word wrapping
 + Flexibilize `FolderScriptCollection` to contain different kind of files and exportations
 
 **Replaced libs:**  
