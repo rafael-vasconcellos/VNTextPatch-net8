@@ -49,10 +49,14 @@ jobs:
       - name: Package published files
         env:
           RID: ${{ matrix.rid }}
+          BUILD_REF: ${{ github.ref_name }}
         run: |
           mkdir -p dist
+          BUILD_REF="$(printf '%s' "$BUILD_REF" | sed -E 's#[^A-Za-z0-9._-]+#-#g; s#^-+##; s#-+$##')"
+          test -n "$BUILD_REF" || BUILD_REF=detached
+          OUTPUT_NAME="VNTextPatch-${RID}-${BUILD_REF}"
           cd Build
-          zip -r "../dist/VNTextPatch-${RID}-${GITHUB_REF_NAME}.zip" "VNTextPatch-${RID}" -x "*.pdb"
+          zip -r "../dist/${OUTPUT_NAME}.zip" "$OUTPUT_NAME" -x "*.pdb"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

@@ -1,19 +1,36 @@
 #!/bin/bash
 set -euo pipefail
-# Use: ./publish.sh [plataforma]
-# Example: ./publish.sh linux-x64, or browser-wasm, wasm, wasm32
-# If none platform is passed, the default will be "win-x64"
+# Use: ./publish.sh [platform]
+# Example: ./publish.sh linux-x64, or browser-wasm
+# Default platform: win-x64
 
-# Desativa telemetria do .NET
+# Disable .NET telemetry
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
 
-# Define plataforma padrão (win-x64) se não for informada
+# Define the plataform (win-x64) if not specified
 PLATFORM=${1:-win-x64}
-# Define diretório de saída
-OUTPUT_DIR="Build/VNTextPatch-$PLATFORM"
-echo "📦 Publishing for platform: $PLATFORM"
 
-# Limpeza de diretórios antigos
+# Resolve the current branch. GitHub Actions checks out commits in detached
+# HEAD state, so use its source branch/ref variables as a fallback.
+BRANCH=$(git branch --show-current 2>/dev/null || true)
+if [ -z "$BRANCH" ]; then
+    BRANCH="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-detached}}"
+fi
+
+# Keep the branch identifier safe for use in a directory name.
+BRANCH=$(printf '%s' "$BRANCH" | sed -E 's#[^A-Za-z0-9._-]+#-#g; s#^-+##; s#-+$##')
+if [ -z "$BRANCH" ]; then
+    BRANCH="detached"
+fi
+
+OUTPUT_NAME="VNTextPatch-$PLATFORM-$BRANCH"
+OUTPUT_DIR="Build/$OUTPUT_NAME"
+
+echo "📦 Publishing for platform: $PLATFORM"
+echo "🌿 Git ref: $BRANCH"
+echo "📁 Output directory: $OUTPUT_DIR"
+
+# Clean previous build outputs.
 find . -type d -name bin -exec rm -rf {} +
 find . -type d -name obj -exec rm -rf {} +
 rm -rf "$OUTPUT_DIR"
@@ -27,23 +44,18 @@ if [ "$PLATFORM" != "browser-wasm" ]; then
     PUBLISH_ARGS+=("-p:PublishSingleFile=true")
 fi
 
-# Busca a última tag de versão ancestral deste commit.
+# Find the latest version tag reachable from this commit.
 TAG=$(git describe --tags --abbrev=0 --match='v[0-9]*' 2>/dev/null || true)
-
-# Se não encontrar nenhuma, usa v1.0.0 como fallback.
+# If you don't find any, use v1.0.0 as a fallback.
 if [ -z "$TAG" ]; then
     TAG="v1.0.0"
 fi
 
-# Remove o prefixo "v" para as propriedades do .NET
+# Remove the "v" prefix for .NET properties
 VERSION=${TAG#v}
-# Remove qualquer sufixo após o primeiro "-".
+# Removes any suffix after the first "-"
 VERSION="${VERSION%%-*}"
 
-
-
-
-# Publicação
 dotnet publish VNTextPatch/VNTextPatch.csproj \
   -c Release \
   -r "$PLATFORM" \
@@ -53,16 +65,3 @@ dotnet publish VNTextPatch/VNTextPatch.csproj \
   -p:FileVersion="${VERSION}.0" \
   -p:InformationalVersion="${TAG#v}" \
   "${PUBLISH_ARGS[@]}"
-
-  #-p:RuntimeIdentifier="$PLATFORM" \
-  #-p:PublishSingleFile=true \
-  #-p:PublishAot=true \
-
-# Compacta a pasta de saída em um .zip
-#ZIP_FILE="${OUTPUT_DIR}.zip"
-#echo "📦 Compactando $OUTPUT_DIR para $ZIP_FILE..."
-#cd Build
-#zip -r "../$(basename "$ZIP_FILE")" "$(basename "$OUTPUT_DIR")"
-#cd ..
-
-#echo "✅ Publicação e compactação concluídas: $ZIP_FILE"
