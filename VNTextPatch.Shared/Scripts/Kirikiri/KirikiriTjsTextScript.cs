@@ -208,18 +208,32 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             int previousSignificantPosition,
             int lastSignificantPosition)
         {
+            int next = FindNextSignificantPosition(script, literalEnd);
+
             // A literal immediately following a binary '+' is one of its operands.
-            // Keep unary '+' and the compound '+=' operator distinguishable.
+            // Do not treat it as concatenation when a higher-precedence operator
+            // continues the literal expression (e.g. value + "text" * count).
             if (lastSignificantPosition >= 0 &&
                 script[lastSignificantPosition] == '+' &&
-                IsBinaryPlus(script, lastSignificantPosition, previousSignificantPosition))
+                IsBinaryPlus(script, lastSignificantPosition, previousSignificantPosition) &&
+                IsExpressionBoundaryAfterOperand(script, next))
             {
                 return true;
             }
 
-            int next = FindNextSignificantPosition(script, literalEnd);
-            if (next >= 0 && script[next] == '+' && IsAdditionOperator(script, next))
+            // A literal immediately preceding a binary '+' is also an operand.
+            // The prefix check avoids suppressing literals used by unary operators
+            // or by a higher-precedence operation (e.g. -"text" + value).
+            if (next >= 0 &&
+                script[next] == '+' &&
+                IsAdditionOperator(script, next) &&
+                IsExpressionBoundaryBeforeOperand(
+                    script,
+                    lastSignificantPosition,
+                    previousSignificantPosition))
+            {
                 return true;
+            }
 
             // Also recognize a literal wrapped in a single pair of grouping
             // parentheses, e.g. value + ("text") or ("text") + value.
@@ -230,7 +244,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 return false;
             }
 
-            int closingParenthesis = FindNextSignificantPosition(script, literalEnd);
+            int closingParenthesis = next;
             if (closingParenthesis < 0 || script[closingParenthesis] != ')')
                 return false;
 
@@ -240,7 +254,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             if (afterParenthesis >= 0 &&
                 script[afterParenthesis] == '+' &&
                 IsBinaryPlus(script, afterParenthesis, closingParenthesis) &&
-                IsExpressionBoundaryBeforeParenthesis(
+                IsExpressionBoundaryBeforeOperand(
                     script,
                     previousSignificantPosition,
                     significantPositionBeforePrevious))
@@ -255,7 +269,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                        script,
                        previousSignificantPosition,
                        significantPositionBeforePrevious) &&
-                   IsExpressionBoundaryAfterParenthesis(script, afterParenthesis);
+                   IsExpressionBoundaryAfterOperand(script, afterParenthesis);
         }
 
         private static bool IsBinaryPlus(
@@ -322,6 +336,79 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             return false;
         }
 
+        private static bool IsExpressionBoundaryBeforeOperand(
+            string script,
+            int lastSignificantPosition,
+            int previousSignificantPosition)
+        {
+            if (lastSignificantPosition < 0)
+                return true;
+
+            char previous = script[lastSignificantPosition];
+
+            if (IsIdentifierCharacter(previous))
+            {
+                int identifierStart = lastSignificantPosition;
+                while (identifierStart > 0 &&
+                       IsIdentifierCharacter(script[identifierStart - 1]))
+                {
+                    identifierStart--;
+                }
+
+                string identifier = script.Substring(
+                    identifierStart,
+                    lastSignificantPosition - identifierStart + 1);
+
+                return identifier is "return" or "throw" or "case" or "in" or "instanceof";
+            }
+
+            if (previous == '+')
+            {
+                return IsBinaryPlus(
+                    script,
+                    lastSignificantPosition,
+                    previousSignificantPosition);
+            }
+
+            if (previous == '-' || previous == '*' || previous == '/' ||
+                previous == '%' || previous == '.' || previous == '!' ||
+                previous == '~' || previous == ')' || previous == ']' ||
+                previous == '}' || previous == '"' || previous == '\'' ||
+                char.IsDigit(previous))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool IsExpressionBoundaryAfterOperand(
+            string script,
+            int nextSignificantPosition)
+        {
+            if (nextSignificantPosition < 0)
+                return true;
+
+            char next = script[nextSignificantPosition];
+
+            // These operators continue the value as a higher-precedence or
+            // postfix operand, rather than leaving the literal as a '+' operand.
+            if (next == '.' || next == '[' || next == '(' ||
+                next == '*' || next == '/' || next == '%')
+            {
+                return false;
+            }
+
+            if ((next == '+' || next == '-') &&
+                nextSignificantPosition + 1 < script.Length &&
+                script[nextSignificantPosition + 1] == next)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
         private static bool IsGroupingParenthesis(
             string script,
             int previousSignificantPosition)
@@ -344,8 +431,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                     identifierStart,
                     previousSignificantPosition - identifierStart + 1);
 
-                // These statement keywords may introduce a parenthesized expression.
-                return identifier is "return" or "throw";
+                // Statement and binary-operator keywords can precede grouping.
+                return identifier is "return" or "throw" or "case" or "in" or "instanceof";
             }
 
             // A parenthesis following an expression-ending token is a call,
@@ -355,79 +442,6 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                    previous != '}' &&
                    previous != '"' &&
                    previous != '\'';
-        }
-
-        private static bool IsExpressionBoundaryBeforeParenthesis(
-            string script,
-            int previousSignificantPosition,
-            int significantPositionBeforePrevious)
-        {
-            if (previousSignificantPosition < 0)
-                return true;
-
-            char previous = script[previousSignificantPosition];
-
-            if (IsIdentifierCharacter(previous))
-            {
-                int identifierStart = previousSignificantPosition;
-                while (identifierStart > 0 &&
-                       IsIdentifierCharacter(script[identifierStart - 1]))
-                {
-                    identifierStart--;
-                }
-
-                string identifier = script.Substring(
-                    identifierStart,
-                    previousSignificantPosition - identifierStart + 1);
-
-                return identifier is "return" or "throw";
-            }
-
-            if (previous == '+' )
-            {
-                return IsBinaryPlus(
-                    script,
-                    previousSignificantPosition,
-                    significantPositionBeforePrevious);
-            }
-
-            if (previous == '-' || previous == '*' || previous == '/' ||
-                previous == '%' || previous == '.' || previous == '!' ||
-                previous == '~' || previous == ')' || previous == ']' ||
-                previous == '}' || previous == '"' || previous == '\'' ||
-                char.IsDigit(previous))
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool IsExpressionBoundaryAfterParenthesis(
-            string script,
-            int nextSignificantPosition)
-        {
-            if (nextSignificantPosition < 0)
-                return true;
-
-            char next = script[nextSignificantPosition];
-
-            // These operators continue the parenthesized value as a higher-
-            // precedence operand, so the literal is not itself a '+' operand.
-            if (next == '.' || next == '[' || next == '(' ||
-                next == '*' || next == '/' || next == '%')
-            {
-                return false;
-            }
-
-            if ((next == '+' || next == '-') &&
-                nextSignificantPosition + 1 < script.Length &&
-                script[nextSignificantPosition + 1] == next)
-            {
-                return false;
-            }
-
-            return true;
         }
 
         private static int FindNextSignificantPosition(string script, int position)
