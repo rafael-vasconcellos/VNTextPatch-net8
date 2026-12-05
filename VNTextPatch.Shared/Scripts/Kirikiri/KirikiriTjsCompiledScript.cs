@@ -15,6 +15,13 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         private static readonly byte[] Magic = { 0x54, 0x4A, 0x53, 0x32, 0x31, 0x30, 0x30, 0x00 };
         private static readonly byte[] DataTag = { 0x44, 0x41, 0x54, 0x41 };
 
+        internal static int MagicLength => Magic.Length;
+
+        internal static bool HasMagic(byte[] data)
+        {
+            return data.AsSpan().SequenceEqual(Magic);
+        }
+
         private byte[] _bytes = [];
         private short[] _shorts = [];
         private int[] _ints = [];
