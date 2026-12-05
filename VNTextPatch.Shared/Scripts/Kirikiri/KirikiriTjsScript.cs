@@ -21,16 +21,40 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         private byte[] _fileRemainder = [];
         private string[] _strings = [];
 
+        // Non-null when the loaded .tjs file is plain-text source rather than
+        // compiled TJS2 bytecode.
+        private KirikiriTjsTextScript? _textScript;
+
         public string Extension => ".tjs";
 
         public void Load(ScriptLocation location)
         {
-            using (Stream stream = File.OpenRead(location.ToFilePath()))
+            string filePath = location.ToFilePath();
+            _textScript = null;
+
+            // Compiled TJS2 files begin with the eight-byte TJS2100\0 magic.
+            // Any file without that signature is treated as plain-text TJS
+            // source and delegated to KirikiriTjsTextScript.
+            byte[] magic;
+            using (BinaryReader probeReader = new BinaryReader(File.OpenRead(filePath)))
+            {
+                magic = probeReader.ReadBytes(Magic.Length);
+            }
+
+            if (!magic.SequenceEqual(Magic))
+            {
+                KirikiriTjsTextScript textScript = new KirikiriTjsTextScript();
+                textScript.Load(location);
+                _textScript = textScript;
+                return;
+            }
+
+            using (Stream stream = File.OpenRead(filePath))
             using (BinaryReader reader = new BinaryReader(stream, Encoding.Unicode))
             {
-                byte[] magic = reader.ReadBytes(8);
-                if (!magic.SequenceEqual(Magic))
-                    throw new InvalidDataException("Invalid magic");
+                // The signature was already checked. Continue reading at the
+                // first field after the eight-byte magic.
+                reader.BaseStream.Position = Magic.Length;
 
                 int fileSize = reader.ReadInt32();
                 if (fileSize != stream.Length)
@@ -51,11 +75,20 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         public IEnumerable<ScriptString> GetStrings()
         {
+            if (_textScript != null)
+                return _textScript.GetStrings();
+
             return PatchableStringIndices.Select(i => new ScriptString(_strings[i], ScriptStringType.Message));
         }
 
         public void WritePatched(IEnumerable<ScriptString> strings, ScriptLocation location)
         {
+            if (_textScript != null)
+            {
+                _textScript.WritePatched(strings, location);
+                return;
+            }
+
             PatchStrings(strings);
 
             ArraySegment<byte> constantArrays;
