@@ -7,7 +7,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 {
     /// <summary>
     /// Reads and patches Japanese string literals in plain-text TJS2 source files.
-    /// Compiled TJS bytecode is handled separately by <see cref="KirikiriTjsScript"/>.
+    /// Compiled TJS bytecode is handled separately by <see cref="KirikiriTjsCompiledScript"/>.
     /// </summary>
     public sealed class KirikiriTjsTextScript : PlainTextScript
     {

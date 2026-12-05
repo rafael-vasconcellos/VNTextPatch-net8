@@ -8,11 +8,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
     /// Dispatches TJS files to the compiled-bytecode or plain-text parser
     /// according to the file's magic signature.
     /// </summary>
-    public sealed class KirikiriTjsScript : IScript
+    public class KirikiriTjsScript : IScript
     {
-        private static readonly byte[] CompiledMagic =
-            { 0x54, 0x4A, 0x53, 0x32, 0x31, 0x30, 0x30, 0x00 };
-
         private IScript? _innerScript;
 
         public string Extension => ".tjs";
@@ -21,7 +18,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         {
             _innerScript = null;
 
-            byte[] magic = new byte[CompiledMagic.Length];
+            byte[] magic = new byte[KirikiriTjsCompiledScript.MagicLength];
             int magicLength = 0;
 
             using (Stream stream = File.OpenRead(location.ToFilePath()))
@@ -38,8 +35,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 }
             }
 
-            bool isCompiled = magicLength == CompiledMagic.Length &&
-                              magic.SequenceEqual(CompiledMagic);
+            bool isCompiled = magicLength == magic.Length &&
+                              KirikiriTjsCompiledScript.HasMagic(magic);
 
             _innerScript = isCompiled
                 ? new KirikiriTjsCompiledScript()
