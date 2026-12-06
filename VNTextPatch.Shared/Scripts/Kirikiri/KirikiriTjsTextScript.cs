@@ -68,6 +68,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         protected override IEnumerable<Range> GetRanges(string script)
         {
             int position = 0;
+            int previousLiteralEnd = -1;
 
             while (position < script.Length)
             {
@@ -149,10 +150,10 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                             {
                                 string value = script.Substring(stringStart, stringLength);
 
-                                // Fragments of a concatenation ("a" + x + "b") are
-                                // not translatable on their own, so skip them.
+                                // Fragments of a concatenation ("a" + x + "b", or the
+                                // implicit "a" "b") are not translatable on their own.
                                 if (StringUtil.ContainsJapaneseText(value) &&
-                                    !IsPartOfConcatenation(script, stringStart - 1, position))
+                                    !IsPartOfConcatenation(script, stringStart - 1, position, previousLiteralEnd))
                                 {
                                     yield return new Range(
                                         stringStart,
@@ -161,6 +162,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                                 }
                             }
 
+                            previousLiteralEnd = position;
                             position++;
                             break;
                         }
@@ -183,28 +185,41 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         /// <summary>
         /// Returns true when the string literal delimited by the quotes at
-        /// <paramref name="openQuote"/> and <paramref name="closeQuote"/> is an
-        /// operand of the binary '+' operator. '++' and '+=' are not counted.
+        /// <paramref name="openQuote"/> and <paramref name="closeQuote"/> is joined
+        /// to another operand: either by the binary '+' operator ('++' and '+='
+        /// are not counted) or by sitting next to another literal, which TJS
+        /// concatenates implicitly ("a" "b").
         /// </summary>
-        private static bool IsPartOfConcatenation(string script, int openQuote, int closeQuote)
+        private static bool IsPartOfConcatenation(string script, int openQuote, int closeQuote, int previousLiteralEnd)
         {
-            // '+' right before the literal (whitespace and line breaks allowed).
             int before = openQuote - 1;
             while (before >= 0 && char.IsWhiteSpace(script[before]))
                 before--;
 
+            // Only whitespace between this literal and the previous one.
+            if (before >= 0 && before == previousLiteralEnd)
+                return true;
+
+            // '+' right before the literal (whitespace and line breaks allowed).
             if (before >= 0 && script[before] == '+' &&
                 !(before > 0 && script[before - 1] == '+'))
             {
                 return true;
             }
 
-            // '+' right after the literal, but not '+=' or '++'.
             int after = closeQuote + 1;
             while (after < script.Length && char.IsWhiteSpace(script[after]))
                 after++;
 
-            return after < script.Length && script[after] == '+' &&
+            if (after >= script.Length)
+                return false;
+
+            // Another literal right after this one.
+            if (script[after] == '"' || script[after] == '\'')
+                return true;
+
+            // '+' right after the literal, but not '+=' or '++'.
+            return script[after] == '+' &&
                    !(after + 1 < script.Length &&
                      (script[after + 1] == '=' || script[after + 1] == '+'));
         }
