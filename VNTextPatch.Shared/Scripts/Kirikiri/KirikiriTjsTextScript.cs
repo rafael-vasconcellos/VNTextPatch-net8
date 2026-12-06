@@ -148,7 +148,11 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                             if (stringLength > 0)
                             {
                                 string value = script.Substring(stringStart, stringLength);
-                                if (StringUtil.ContainsJapaneseText(value))
+
+                                // Fragments of a concatenation ("a" + x + "b") are
+                                // not translatable on their own, so skip them.
+                                if (StringUtil.ContainsJapaneseText(value) &&
+                                    !IsPartOfConcatenation(script, stringStart - 1, position))
                                 {
                                     yield return new Range(
                                         stringStart,
@@ -175,6 +179,34 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
                 position++;
             }
+        }
+
+        /// <summary>
+        /// Returns true when the string literal delimited by the quotes at
+        /// <paramref name="openQuote"/> and <paramref name="closeQuote"/> is an
+        /// operand of the binary '+' operator. '++' and '+=' are not counted.
+        /// </summary>
+        private static bool IsPartOfConcatenation(string script, int openQuote, int closeQuote)
+        {
+            // '+' right before the literal (whitespace and line breaks allowed).
+            int before = openQuote - 1;
+            while (before >= 0 && char.IsWhiteSpace(script[before]))
+                before--;
+
+            if (before >= 0 && script[before] == '+' &&
+                !(before > 0 && script[before - 1] == '+'))
+            {
+                return true;
+            }
+
+            // '+' right after the literal, but not '+=' or '++'.
+            int after = closeQuote + 1;
+            while (after < script.Length && char.IsWhiteSpace(script[after]))
+                after++;
+
+            return after < script.Length && script[after] == '+' &&
+                   !(after + 1 < script.Length &&
+                     (script[after + 1] == '=' || script[after + 1] == '+'));
         }
     }
 }
