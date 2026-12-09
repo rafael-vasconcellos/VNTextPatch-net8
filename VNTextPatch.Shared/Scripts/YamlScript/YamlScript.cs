@@ -6,32 +6,32 @@ namespace VNTextPatch.Shared.Scripts
 {
     public class YamlReadOnlyScript : IReadOnlyScript
     {
-        protected readonly YamlScriptCollection _collection;
+        protected YamlScriptCollection? _collection;
         private protected List<YamlEntry> _entries = new List<YamlEntry>();
+        public string Extension => ".yaml";
 
+        public YamlReadOnlyScript() {}
         public YamlReadOnlyScript(YamlScriptCollection collection)
         {
             _collection = collection;
         }
 
-        public YamlReadOnlyScript(ScriptLocation location)
-        {
-            _collection = (YamlScriptCollection)location.Collection;
-            _entries = _collection.GetEntries(location.ScriptName);
-        }
-
-        public string? Extension
-        {
-            get { return null; }
-        }
+        public YamlReadOnlyScript(ScriptLocation location) => Load(location);
 
         public virtual void Load(ScriptLocation location)
         {
-            if (location.Collection is not YamlScriptCollection collection)
-                throw new InvalidOperationException();
+            if (location.Collection is YamlScriptCollection collection)
+            {
+                _collection = collection;
+            }
+            else if (location.Collection is FolderScriptCollection _)
+            {
+                _collection = new YamlScriptCollection(location.ToFilePath());
+            }
+            else throw new InvalidOperationException("Unsuported collection");
 
-            List<YamlEntry> entries = collection.GetEntries(location.ScriptName);
-            _entries = entries;
+            List<YamlEntry>? entries = _collection.TryGetEntries(location.ScriptName);
+            _entries = entries ?? _entries;
         }
 
         public IEnumerable<ScriptString> GetStrings()
@@ -59,19 +59,21 @@ namespace VNTextPatch.Shared.Scripts
 
     public class YamlScript : YamlReadOnlyScript, IScript
     {
+        public YamlScript() {}
         public YamlScript(YamlScriptCollection collection) : base(collection) {}
 
         public override void Load(ScriptLocation location)
         {
-            if (location.Collection != _collection)
+            if (location.Collection is YamlScriptCollection collection && collection != _collection)
                 throw new InvalidOperationException();
 
-            _entries = _collection.GetEntries(location.ScriptName);
+            base.Load(location);
         }
 
         public void WritePatched(IEnumerable<ScriptString> strings, ScriptLocation location)
         {
-            if (location.Collection != _collection)
+            if (location.Collection is FolderScriptCollection _) Load(location);
+            else if (location.Collection is YamlScriptCollection yamlCollection && yamlCollection != _collection)
                 throw new InvalidOperationException();
 
             List<YamlEntry> entries = new List<YamlEntry>();
@@ -115,15 +117,17 @@ namespace VNTextPatch.Shared.Scripts
                 }
             }
 
+            //Console.WriteLine(location.ToFilePath());
             List<YamlEntry>? existingFile = null;
-            if (location.Collection is YamlScriptCollection collection) 
-                existingFile = collection.TryGetEntries(location.ScriptName);
-            else 
-                existingFile = YamlScriptCollection.Load(location.ToFilePath())?.TryGetEntries(location.ScriptName);
+            if (location.Collection is YamlScriptCollection _
+                || File.Exists(location.ToFilePath())) 
+                existingFile = _collection!.TryGetEntries(location.ScriptName);
+
             var newEntries = existingFile != null?
                 entries.Select((entry, i) => i<existingFile.Count? existingFile[i] : entry).ToList()
                 : entries;
-            _collection.SetEntries(location.ScriptName, newEntries);
+            _collection!.SetEntries(location.ScriptName, newEntries);
+            if (location.Collection is FolderScriptCollection _) _collection.Save();
         }
     }
 

@@ -61,7 +61,8 @@ namespace VNTextPatch.Shared.Scripts
                     new TmrHiroAdvSystemTextScript(),
                     new WhaleScript(),
                     new YurisScript(),
-                    new YurisCompilerDefinitionScript()
+                    new YurisCompilerDefinitionScript(),
+                    new YamlScript(),
                 };
         }
 

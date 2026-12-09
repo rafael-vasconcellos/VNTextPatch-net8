@@ -110,10 +110,12 @@ namespace VNTextPatch.Shared.Scripts
 
         internal List<YamlEntry> GetEntries(string scriptName)
         {
-            if (!string.IsNullOrEmpty(scriptName) && _scripts.ContainsKey(scriptName))
-                return _scripts[scriptName];
-            
-            throw new Exception($"Script '{scriptName}' was not found.");
+            if (string.IsNullOrEmpty(scriptName))
+                throw new Exception("Argument is empty.");
+            if (!_scripts.ContainsKey(scriptName))
+                throw new Exception($"Script '{scriptName}' was not found.");
+
+            return _scripts[scriptName];
         }
 
         internal List<YamlEntry>? TryGetEntries(string scriptName)
@@ -254,7 +256,7 @@ namespace VNTextPatch.Shared.Scripts
             return yamlStringWriter.ToString();
         }
 
-        private void Save()
+        public void Save()
         {
             string s = GetYamlString();
             //string tempPath = Name + ".temp";
