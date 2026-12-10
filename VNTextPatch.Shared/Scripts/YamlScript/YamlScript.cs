@@ -133,6 +133,9 @@ namespace VNTextPatch.Shared.Scripts
 
     internal class YamlEntry
     {
+        public const string TextLabel = "text";
+        public const string UpdatedTextLabel = "updated_text";
+
         public int? Index
         {
             get;
@@ -145,6 +148,12 @@ namespace VNTextPatch.Shared.Scripts
         }
 
         public List<string>? Names
+        {
+            get;
+            set;
+        }
+
+        public string? Label
         {
             get;
             set;

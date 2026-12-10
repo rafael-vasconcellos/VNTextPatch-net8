@@ -29,11 +29,13 @@ namespace VNTextPatch.Shared
             string textScriptName = destination.ScriptName;
             // Do not overwrite an existing metadata file: it may contain
             // user edits from an earlier extraction.
-            if (!destination.Collection.Exists(textScriptName))
+            bool existed = destination.Collection.Exists(textScriptName);
+            if (!existed)
                 destination.Collection.Add(textScriptName);
 
             string structuredPath = destination.ToFilePath();
-            bool needsExport = !File.Exists(structuredPath) ||
+            bool needsExport = !existed ||
+                               !File.Exists(structuredPath) ||
                                 new FileInfo(structuredPath).Length == 0;
 
             if (needsExport)

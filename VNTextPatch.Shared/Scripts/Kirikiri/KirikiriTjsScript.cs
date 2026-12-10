@@ -6,17 +6,21 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 {
     /// <summary>
     /// Dispatches TJS files to the compiled-bytecode or plain-text parser
-    /// according to the file's magic signature.
+    /// according to the file's magic signature. Compiled files expose their
+    /// strings as a regular script; plain-text files expose labeled strings
+    /// through <see cref="IStructuredScriptData"/>.
     /// </summary>
-    public class KirikiriTjsScript : IScript
+    public class KirikiriTjsScript : IScript, IStructuredScriptData
     {
         private IScript? _innerScript;
+        private KirikiriTjsTextScript? _textScript;
 
         public string Extension => ".tjs";
 
         public void Load(ScriptLocation location)
         {
             _innerScript = null;
+            _textScript = null;
 
             byte[] magic = new byte[KirikiriTjsCompiledScript.MagicLength];
             int magicLength = 0;
@@ -38,11 +42,34 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             bool isCompiled = magicLength == magic.Length &&
                               KirikiriTjsCompiledScript.HasMagic(magic);
 
-            _innerScript = isCompiled
-                ? new KirikiriTjsCompiledScript()
-                : new KirikiriTjsTextScript();
+            if (isCompiled)
+            {
+                _innerScript = new KirikiriTjsCompiledScript();
+                _innerScript.Load(location);
+            }
+            else
+            {
+                _textScript = new KirikiriTjsTextScript();
+                _textScript.Load(location);
+            }
+        }
 
-            _innerScript.Load(location);
+        public bool SupportsStructuredData => _textScript?.SupportsStructuredData ?? false;
+
+        public void ExportStructuredData(ScriptLocation destination)
+        {
+            if (_textScript == null)
+                throw new NotSupportedException("The loaded TJS file does not expose structured data.");
+
+            _textScript.ExportStructuredData(destination);
+        }
+
+        public void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
+        {
+            if (_textScript == null)
+                throw new NotSupportedException("The loaded TJS file does not expose structured data.");
+
+            _textScript.ImportStructuredData(source, destination);
         }
 
         public IEnumerable<ScriptString> GetStrings()
