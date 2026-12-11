@@ -12,6 +12,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
     /// </summary>
     public sealed class KirikiriTjsTextScript : StructuredScriptData
     {
+        public override string TargetExtension => ".yaml";
+
         // A lone string literal (extracted without its quotes) or a whole
         // concatenation expression (extracted with its quotes and code).
         private readonly record struct Segment(int Offset, int Length, bool IsLiteral);
@@ -81,19 +83,25 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         /// </summary>
         public override void ExportStructuredData(ScriptLocation destination)
         {
-            var destinationLocation = IsYamlFile(destination)? 
-                destination : ScriptLocation.FromFilePath(
-                    Path.ChangeExtension(destination.ToFilePath(), "yaml")
-                );
             string script = _script ?? throw new InvalidOperationException("The TJS file has not been loaded.");
-            string path = destinationLocation.ToFilePath();
+            string path = destination.ToFilePath();
+
+            if (!IsYamlFile(destination))
+            {
+                // TryExportStructuredData already created an empty placeholder with the
+                // wrong extension; leaving it would confuse the next extraction.
+                if (destination.Collection is FolderScriptCollection && File.Exists(path) && new FileInfo(path).Length == 0)
+                    File.Delete(path);
+
+                throw new NotSupportedException(YamlFolderRequired);
+            }
 
             // Nothing to translate: do not leave an empty file behind. The inserter
             // simply keeps the original script when there is no text file for it.
             if (_segments.Count == 0)
             {
                 File.Delete(path);
-                AppLogging.Default.LogInformation($"{destinationLocation.ScriptName}: no strings");
+                AppLogging.Default.LogInformation($"{destination.ScriptName}: no strings");
                 return;
             }
 
@@ -105,8 +113,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 })
                 .ToList();
 
-            YamlScriptSerializer.WriteLabeledScript(path, destinationLocation.ScriptNameWithoutExtension, entries);
-            AppLogging.Default.LogInformation($"{destinationLocation.ScriptName}: {entries.Count} strings");
+            YamlScriptSerializer.WriteLabeledScript(path, destination.ScriptNameWithoutExtension, entries);
+            AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings");
         }
 
         /// <summary>

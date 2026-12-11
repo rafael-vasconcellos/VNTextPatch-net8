@@ -9,6 +9,15 @@ namespace VNTextPatch.Shared.Scripts.Yuris
     {
         public string Extension => ".ybn";
 
+        public override string TargetExtension
+        {
+            get
+            {
+                if (_innerScript is StructuredScriptData innerScript) return innerScript.TargetExtension;
+                return base.TargetExtension;
+            }
+        }
+
         private IScript? _innerScript;
 
         public void Load(ScriptLocation location)

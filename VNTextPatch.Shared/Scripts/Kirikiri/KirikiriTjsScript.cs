@@ -17,6 +17,9 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         public string Extension => ".tjs";
 
+        public override string TargetExtension =>
+            _textScript?.TargetExtension ?? base.TargetExtension;
+
         public void Load(ScriptLocation location)
         {
             _innerScript = null;

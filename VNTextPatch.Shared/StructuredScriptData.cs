@@ -24,24 +24,22 @@ namespace VNTextPatch.Shared
         /// </summary>
         public abstract void ExportStructuredData(ScriptLocation destination);
 
+        public virtual string TargetExtension => ".jsonl";
+
         public virtual void TryExportStructuredData(ScriptLocation destination, ScriptLocation source)
         {
-            string textScriptName = destination.ScriptName;
-            // Do not overwrite an existing metadata file: it may contain
-            // user edits from an earlier extraction.
-            bool existed = destination.Collection.Exists(textScriptName);
-            if (!existed)
-                destination.Collection.Add(textScriptName);
-
-            string structuredPath = destination.ToFilePath();
-            bool needsExport = !existed ||
-                               !File.Exists(structuredPath) ||
+            var destinationLocation = destination.ScriptNameExtension == TargetExtension?
+                destination : ScriptLocation.FromFilePath(
+                    Path.ChangeExtension(destination.ToFilePath(), TargetExtension)
+                );
+            string structuredPath = destinationLocation.ToFilePath();
+            bool needsExport = !File.Exists(structuredPath) ||
                                 new FileInfo(structuredPath).Length == 0;
 
             if (needsExport)
             {
-                ExportStructuredData(destination);
-                AppLogging.Default.LogInformation($"{source.ScriptName} -> {textScriptName}: structured metadata");
+                ExportStructuredData(destinationLocation);
+                AppLogging.Default.LogInformation($"{source.ScriptName} -> {destinationLocation.ScriptName}: structured metadata");
             }
             else
             {

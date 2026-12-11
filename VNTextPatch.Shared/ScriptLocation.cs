@@ -23,6 +23,14 @@ namespace VNTextPatch.Shared
             }
         }
 
+        public string ScriptNameExtension
+        {
+            get
+            {
+                return Path.GetExtension(ScriptName);
+            }
+        }
+
         public string ToFilePath()
         {
             if (Collection is FolderScriptCollection folder)
