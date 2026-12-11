@@ -283,7 +283,7 @@ namespace VNTextPatch.Shared.Scripts
                 throw new InvalidOperationException("Labeled YAML entry is missing its label.");
 
             YamlMappingNode node = new YamlMappingNode();
-            node.Add(entry.Label, CreateMessageNode(entry.Message ?? string.Empty));
+            node.Add(entry.Label, CreateMessageNode(entry.Message ?? string.Empty, preferPlainStyle: true));
             return node;
         }
 
@@ -297,10 +297,13 @@ namespace VNTextPatch.Shared.Scripts
             };
         }
 
-        private static YamlScalarNode CreateMessageNode(string text, bool forceQuotedStyle = false)
+        private static YamlScalarNode CreateMessageNode(
+            string text,
+            bool forceQuotedStyle = false,
+            bool preferPlainStyle = false)
         {
-            // Multi-line text is easier to review as a literal block; everything
-            // else is double-quoted, which preserves the text exactly.
+            // Multi-line text is easier to review as a literal block; otherwise
+            // labeled entries use plain style when safe and dialogue entries stay quoted.
             if (!forceQuotedStyle && CanUseLiteralStyle(text))
             {
                 return new YamlScalarNode(text.Replace("\r\n", "\n"))
@@ -309,10 +312,32 @@ namespace VNTextPatch.Shared.Scripts
                 };
             }
 
+            if (!forceQuotedStyle && preferPlainStyle && CanUsePlainStyle(text))
+            {
+                return new YamlScalarNode(text)
+                {
+                    Style = ScalarStyle.Any
+                };
+            }
+
             return new YamlScalarNode(text)
             {
                 Style = ScalarStyle.DoubleQuoted
             };
+        }
+
+        private static bool CanUsePlainStyle(string text)
+        {
+            if (IsAmbiguousPlainScalar(text))
+                return false;
+
+            foreach (char c in text)
+            {
+                if (c == '\r' || c == '\n' || c == '\t' || char.IsControl(c) || c == '\u2028' || c == '\u2029')
+                    return false;
+            }
+
+            return true;
         }
 
         private static bool CanUseLiteralStyle(string text)
