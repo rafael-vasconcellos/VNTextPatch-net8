@@ -111,11 +111,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 })
                 .ToList();
 
-            YamlScriptSerializer.WriteLabeledScript(
-                path, 
-                Path.GetFileNameWithoutExtension(destination.ScriptName), 
-                entries
-            );
+            YamlScriptSerializer.WriteLabeledScript(path, destination.ScriptNameWithoutExtension, entries);
             AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings");
         }
 

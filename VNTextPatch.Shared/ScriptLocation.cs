@@ -15,10 +15,12 @@ namespace VNTextPatch.Shared
         public IScriptCollection Collection;
         public string ScriptName;
 
-        public static ScriptLocation FromFilePath(string filePath, string? format = null)
+        public string ScriptNameWithoutExtension
         {
-            IScriptCollection collection = FolderScriptCollection.CreateForFile(filePath, format);
-            return new ScriptLocation(collection, Path.GetFileName(filePath));
+            get
+            {
+                return Path.GetFileNameWithoutExtension(ScriptName);
+            }
         }
 
         public string ToFilePath()
@@ -34,5 +36,12 @@ namespace VNTextPatch.Shared
         {
             return $"{Collection.Name}\\{ScriptName}";
         }
+
+        public static ScriptLocation FromFilePath(string filePath, string? format = null)
+        {
+            IScriptCollection collection = FolderScriptCollection.CreateForFile(filePath, format);
+            return new ScriptLocation(collection, Path.GetFileName(filePath));
+        }
     }
+
 }
