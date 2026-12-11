@@ -1,8 +1,6 @@
 using System;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
 using VNTextPatch.Shared.Util;
 
 namespace VNTextPatch.Shared.Scripts.Kirikiri
@@ -113,7 +111,11 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 })
                 .ToList();
 
-            WriteYaml(path, destination.ScriptName, entries);
+            YamlScriptSerializer.WriteLabeledScript(
+                path, 
+                Path.GetFileNameWithoutExtension(destination.ScriptName), 
+                entries
+            );
             AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings");
         }
 
@@ -133,7 +135,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             if (_segments.Count == 0 && !File.Exists(path))
                 return;
 
-            List<YamlEntry> entries = ReadYaml(path);
+            List<YamlEntry> entries = YamlScriptSerializer.ReadLabeledScript(path);
             if (entries.Count != _segments.Count)
                 throw new InvalidDataException(
                     $"{source.ScriptName}: the YAML has {entries.Count} entries but the TJS file has " +
@@ -205,127 +207,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         private static bool IsYamlFile(ScriptLocation location)
         {
-            string extension = Path.GetExtension(location.ToFilePath());
             return location.Collection is FolderScriptCollection &&
-                   (extension.Equals(".yaml", StringComparison.OrdinalIgnoreCase) ||
-                    extension.Equals(".yml", StringComparison.OrdinalIgnoreCase));
-        }
-
-        // File format: the script name mapped to a list of single-field entries,
-        // the same layout the YAML script format uses for one script per file.
-        //
-        //   scenario.yaml:
-        //     - text: "..."
-        //     - updated_text: "..."
-        private static void WriteYaml(string path, string scriptName, List<YamlEntry> entries)
-        {
-            YamlSequenceNode sequence = new YamlSequenceNode();
-            foreach (YamlEntry entry in entries)
-            {
-                YamlMappingNode item = new YamlMappingNode();
-                item.Add(entry.Label!, CreateTextNode(entry.Message ?? string.Empty));
-                sequence.Add(item);
-            }
-
-            YamlMappingNode root = new YamlMappingNode();
-            root.Add(scriptName, sequence);
-
-            StringWriter writer = new StringWriter();
-            EmitterSettings settings = EmitterSettings.Default
-                                                      .WithIndentedSequences()
-                                                      .WithBestWidth(int.MaxValue)
-                                                      .WithNewLine("\n");
-            new YamlStream(new YamlDocument(root)).Save(new Emitter(writer, settings), false);
-
-            File.WriteAllText(path, writer.ToString(), new UTF8Encoding(false));
-        }
-
-        private static List<YamlEntry> ReadYaml(string path)
-        {
-            string fileName = Path.GetFileName(path);
-
-            YamlStream yaml = new YamlStream();
-            try
-            {
-                using StreamReader reader = new StreamReader(path);
-                yaml.Load(reader);
-            }
-            catch (YamlException ex)
-            {
-                throw new InvalidDataException($"{fileName}: line {ex.Start.Line}: {ex.Message}", ex);
-            }
-
-            if (yaml.Documents.Count == 0 ||
-                yaml.Documents[0].RootNode is not YamlMappingNode root ||
-                root.Children.Count != 1)
-            {
-                throw new InvalidDataException(
-                    $"{fileName}: expected one script name mapped to a list of 'text'/'updated_text' entries.");
-            }
-
-            YamlNode content = root.Children.Values.First();
-            if (content is YamlScalarNode { Value: null or "" })
-                return new List<YamlEntry>();
-
-            if (content is not YamlSequenceNode sequence)
-                throw YamlError(fileName, content, "the script content must be a list of entries.");
-
-            List<YamlEntry> entries = new List<YamlEntry>();
-            foreach (YamlNode item in sequence.Children)
-            {
-                if (item is not YamlMappingNode map || map.Children.Count != 1)
-                    throw YamlError(fileName, item, "each entry must have exactly one field: 'text' or 'updated_text'.");
-
-                KeyValuePair<YamlNode, YamlNode> field = map.Children.First();
-                string? label = (field.Key as YamlScalarNode)?.Value;
-                if (label != YamlEntry.TextLabel && label != YamlEntry.UpdatedTextLabel)
-                    throw YamlError(fileName, field.Key, $"unknown field '{label}'; use 'text' or 'updated_text'.");
-
-                if (field.Value is not YamlScalarNode value)
-                    throw YamlError(fileName, field.Value, "expected a string.");
-
-                entries.Add(new YamlEntry { Label = label, Message = value.Value ?? string.Empty });
-            }
-
-            return entries;
-        }
-
-        private static InvalidDataException YamlError(string fileName, YamlNode node, string message)
-        {
-            return new InvalidDataException($"{fileName}: line {node.Start.Line}: {message}");
-        }
-
-        private static YamlScalarNode CreateTextNode(string text)
-        {
-            // Multi-line text is easier to review as a literal block; everything
-            // else is double-quoted, which preserves the text exactly.
-            if (CanUseLiteralStyle(text))
-                return new YamlScalarNode(text.Replace("\r\n", "\n")) { Style = ScalarStyle.Literal };
-
-            return new YamlScalarNode(text) { Style = ScalarStyle.DoubleQuoted };
-        }
-
-        private static bool CanUseLiteralStyle(string text)
-        {
-            // Only multi-line text that the emitter can write without loss.
-            if (!text.Contains('\n') || string.IsNullOrWhiteSpace(text) || char.IsWhiteSpace(text[0]))
-                return false;
-
-            // Ending in 2+ line breaks would need "|+", where the blank lines count as content.
-            if (text.Replace("\r\n", "\n").EndsWith("\n\n", StringComparison.Ordinal))
-                return false;
-
-            for (int i = 0; i < text.Length; i++)
-            {
-                char c = text[i];
-                if (c == '\r' && (i + 1 >= text.Length || text[i + 1] != '\n'))
-                    return false;
-
-                if (c != '\r' && c != '\n' && c != '\t' && (char.IsControl(c) || c == '\u2028' || c == '\u2029'))
-                    return false;
-            }
-
-            return true;
+                   YamlScriptSerializer.HasYamlExtension(location.ToFilePath());
         }
 
         private static bool HasUnescapedQuote(string text, char quote)
