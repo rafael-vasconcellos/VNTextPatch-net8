@@ -126,7 +126,7 @@ namespace VNTextPatch.Shared.Scripts
             var newEntries = existingFile != null?
                 entries.Select((entry, i) => i<existingFile.Count? existingFile[i] : entry).ToList()
                 : entries;
-            _collection!.SetEntries(location.ScriptName, newEntries);
+            _collection!.SetEntries(Path.GetFileNameWithoutExtension(location.ScriptName), newEntries);
             if (location.Collection is FolderScriptCollection _) _collection.Save();
         }
     }
