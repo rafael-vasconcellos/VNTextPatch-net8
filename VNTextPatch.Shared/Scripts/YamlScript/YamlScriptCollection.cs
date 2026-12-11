@@ -79,7 +79,7 @@ namespace VNTextPatch.Shared.Scripts
 
         public void Add(string scriptName)
         {
-            SetEntries(scriptName, new List<YamlEntry>());
+            SetEntries(Path.GetFileNameWithoutExtension(scriptName), new List<YamlEntry>());
         }
 
         public void Add(string scriptName, ScriptLocation copyFrom)
