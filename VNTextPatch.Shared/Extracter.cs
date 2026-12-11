@@ -12,8 +12,8 @@ namespace VNTextPatch.Shared
         private readonly IScriptCollection _inputCollection;
         private readonly IScriptCollection _textCollection;
 
-        // on extraction, the input script provides the strings with `GetStrings`, that's why it needs
-        // to be reloaded at each iteration
+        // on extraction, the input script provides the strings of each file with `GetStrings()` (no args), 
+        // that's why it needs to be reloaded at each iteration. while `WritePatched` can be stateless.
         private readonly IScript _inputScript;
         private readonly IScript _textScript;
 

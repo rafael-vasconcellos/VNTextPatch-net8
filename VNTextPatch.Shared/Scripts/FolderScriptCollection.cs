@@ -241,21 +241,21 @@ namespace VNTextPatch.Shared.Scripts
 
         public IScript GetTemporaryScript()
         {
-            IScript? script;
-            if (Format != null)
-            {
-                string typeName = Format + "Script";
-                script = TemporaryScripts.FirstOrDefault(f => f.GetType().Name.Equals(typeName, StringComparison.InvariantCultureIgnoreCase));
-                if (script == null)
-                    throw new NotSupportedException($"Format {Format} is not supported");
-            }
-            else
-            {
-                script = TemporaryScripts.FirstOrDefault(f => !string.IsNullOrEmpty(f.Extension) && f.Extension.Equals(Extension, StringComparison.InvariantCultureIgnoreCase));
-                if (script == null)
-                    throw new NotSupportedException($"Extension {Extension} is not supported");
-            }
-            return script;
+            if (Format != null) return GetTemporaryScriptByFormat(Format);
+            return GetTemporaryScriptByExtension(Extension);
+        }
+
+        public static IScript GetTemporaryScriptByFormat(string format)
+        {
+            string typeName = format + "Script";
+            var script = TemporaryScripts.FirstOrDefault(f => f.GetType().Name.Equals(typeName, StringComparison.InvariantCultureIgnoreCase));
+            return script ?? throw new NotSupportedException($"Format {format} is not supported");
+        }
+
+        public static IScript GetTemporaryScriptByExtension(string extension)
+        {
+            var script = TemporaryScripts.FirstOrDefault(f => !string.IsNullOrEmpty(f.Extension) && f.Extension.Equals(extension, StringComparison.InvariantCultureIgnoreCase));
+            return script ?? throw new NotSupportedException($"Extension {extension} is not supported");
         }
 
         public virtual IEnumerable<string> Scripts
