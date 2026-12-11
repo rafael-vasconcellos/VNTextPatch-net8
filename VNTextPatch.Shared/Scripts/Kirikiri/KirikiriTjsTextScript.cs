@@ -10,7 +10,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
     /// entries and patches back only the ones the user marked as "updated_text".
     /// Compiled TJS bytecode is handled separately by <see cref="KirikiriTjsCompiledScript"/>.
     /// </summary>
-    public sealed class KirikiriTjsTextScript : IStructuredScriptData
+    public sealed class KirikiriTjsTextScript : StructuredScriptData
     {
         // A lone string literal (extracted without its quotes) or a whole
         // concatenation expression (extracted with its quotes and code).
@@ -59,7 +59,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             public bool IsPunct(char c) => Kind == TokenKind.Punct && Punct == c && End - Start == 1;
         }
 
-        public bool SupportsStructuredData => _script != null;
+        public override bool SupportsStructuredData => _script != null;
 
         public void Load(ScriptLocation location)
         {
@@ -79,7 +79,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         /// Writes one "text" entry per extracted string to a YAML file (one file per
         /// script), in source order. Edit the label to "updated_text" to have it inserted.
         /// </summary>
-        public void ExportStructuredData(ScriptLocation destination)
+        public override void ExportStructuredData(ScriptLocation destination)
         {
             var destinationLocation = IsYamlFile(destination)? 
                 destination : ScriptLocation.FromFilePath(
@@ -113,7 +113,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         /// Replaces the strings labeled "updated_text" and leaves everything else
         /// untouched. When nothing is labeled, the copied source file is not rewritten.
         /// </summary>
-        public void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
+        public override void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
         {
             string script = _script ?? throw new InvalidOperationException("The TJS file has not been loaded.");
 

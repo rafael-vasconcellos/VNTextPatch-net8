@@ -5,7 +5,7 @@ using System.Text;
 
 namespace VNTextPatch.Shared.Scripts.Yuris
 {
-    public class YurisScript : IScript, IStructuredScriptData
+    public class YurisScript : StructuredScriptData, IScript
     {
         public string Extension => ".ybn";
 
@@ -30,20 +30,20 @@ namespace VNTextPatch.Shared.Scripts.Yuris
             _innerScript?.Load(location);
         }
 
-        public bool SupportsStructuredData =>
-            _innerScript is IStructuredScriptData structured && structured.SupportsStructuredData;
+        public override bool SupportsStructuredData =>
+            _innerScript is StructuredScriptData structured && structured.SupportsStructuredData;
 
-        public void ExportStructuredData(ScriptLocation destination)
+        public override void ExportStructuredData(ScriptLocation destination)
         {
-            if (_innerScript is not IStructuredScriptData structured || !structured.SupportsStructuredData)
+            if (_innerScript is not StructuredScriptData structured || !structured.SupportsStructuredData)
                 throw new NotSupportedException("The loaded YU-RIS resource does not expose structured data.");
 
             structured.ExportStructuredData(destination);
         }
 
-        public void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
+        public override void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
         {
-            if (_innerScript is not IStructuredScriptData structured || !structured.SupportsStructuredData)
+            if (_innerScript is not StructuredScriptData structured || !structured.SupportsStructuredData)
                 throw new NotSupportedException("The loaded YU-RIS resource does not expose structured data.");
 
             structured.ImportStructuredData(source, destination);

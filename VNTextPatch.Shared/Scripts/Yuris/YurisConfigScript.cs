@@ -22,7 +22,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
     /// Parser and structured editor for YU-RIS project configuration (YSCF,
     /// normally stored as yscfg.ybn).
     /// </summary>
-    public sealed partial class YurisConfigScript : IScript, IStructuredScriptData
+    public sealed partial class YurisConfigScript : StructuredScriptData, IScript
     {
         private static readonly ILogger Logger = AppLogging.Default;
         private const int V2CaptionLengthOffset = 0x40;
@@ -60,7 +60,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
 
         public string Extension => ".ybn";
 
-        public bool SupportsStructuredData => _data != null;
+        public override bool SupportsStructuredData => _data != null;
 
         public uint Version { get; private set; }
 
@@ -241,7 +241,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
             WriteOutput(location, output);
         }
 
-        public void ExportStructuredData(ScriptLocation destination)
+        public override void ExportStructuredData(ScriptLocation destination)
         {
             if (_data == null)
                 throw new InvalidOperationException("YSCF has not been loaded.");
@@ -273,7 +273,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
             }
         }
 
-        public void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
+        public override void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
         {
             if (_data == null)
                 throw new InvalidOperationException("YSCF has not been loaded.");

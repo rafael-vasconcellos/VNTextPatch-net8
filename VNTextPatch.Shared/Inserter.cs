@@ -71,7 +71,7 @@ namespace VNTextPatch.Shared
 
             _inputOutputScript.Load(inputLocation);
 
-            if (_inputOutputScript is IStructuredScriptData structured &&
+            if (_inputOutputScript is StructuredScriptData structured &&
                 structured.SupportsStructuredData)
             {
                 // Begin with the original binary so any fields not represented

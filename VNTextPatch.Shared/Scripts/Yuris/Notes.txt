@@ -307,7 +307,7 @@ regions. The parser does not emit translation strings and never rewrites YSCD.
 =====================================
 Editable YSVR metadata export
 =====================================
-YurisVariableScript implements IStructuredScriptData. Extraction writes
+YurisVariableScript inherits from StructuredScriptData. Extraction writes
 ysv.json or ysv.jsonl (according to the selected output format) instead
 of treating variables as dialogue strings.
 

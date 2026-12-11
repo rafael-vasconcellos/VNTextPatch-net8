@@ -49,16 +49,18 @@ namespace VNTextPatch.Shared
             var textLocation = new ScriptLocation(_textCollection, textScriptName);
 
             _inputScript.Load(inputLocation);
-            if (_inputScript is IStructuredScriptData structured &&
-                structured.SupportsStructuredData)
+            if (_inputScript is StructuredScriptData structured && structured.SupportsStructuredData)
             {
                 structured.TryExportStructuredData(textLocation, inputLocation);
                 return;
             }
 
             List<ScriptString> strings = _inputScript.GetStrings().ToList();
+
             if (strings.Count == 0)
+            {
                 return;
+            }
 
             if (!_textCollection.Exists(textScriptName))
                 _textCollection.Add(textScriptName);

@@ -110,7 +110,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
     /// values are editable; unknown/dynamic expression bytecode is retained and
     /// exported as Base64 so it can be inspected without being destroyed.
     /// </summary>
-    public sealed partial class YurisVariableScript : IScript, IStructuredScriptData
+    public sealed partial class YurisVariableScript : StructuredScriptData, IScript
     {
         private const int HeaderSize = 10;
         private const int MaxDimensions = 32;
@@ -144,7 +144,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
         public IReadOnlyList<YurisVariableDeclaration> Variables { get; private set; }
             = Array.Empty<YurisVariableDeclaration>();
 
-        public bool SupportsStructuredData => _originalData.Length >= HeaderSize;
+        public override bool SupportsStructuredData => _originalData.Length >= HeaderSize;
 
         public IEnumerable<YurisVariableDeclaration> GlobalVariables =>
             Variables.Where(variable => variable.Scope == (byte)YurisVariableScope.Global);
@@ -241,7 +241,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
             File.WriteAllBytes(location.ToFilePath(), _originalData);
         }
 
-        public void ExportStructuredData(ScriptLocation destination)
+        public override void ExportStructuredData(ScriptLocation destination)
         {
             if (!SupportsStructuredData)
                 throw new InvalidOperationException("YSVR has not been loaded.");
@@ -280,7 +280,7 @@ namespace VNTextPatch.Shared.Scripts.Yuris
             }
         }
 
-        public void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
+        public override void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
         {
             if (!SupportsStructuredData)
                 throw new InvalidOperationException("YSVR has not been loaded.");

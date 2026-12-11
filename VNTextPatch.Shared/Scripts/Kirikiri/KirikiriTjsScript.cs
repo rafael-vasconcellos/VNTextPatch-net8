@@ -8,9 +8,9 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
     /// Dispatches TJS files to the compiled-bytecode or plain-text parser
     /// according to the file's magic signature. Compiled files expose their
     /// strings as a regular script; plain-text files expose labeled strings
-    /// through <see cref="IStructuredScriptData"/>.
+    /// through <see cref="StructuredScriptData"/>.
     /// </summary>
-    public class KirikiriTjsScript : IScript, IStructuredScriptData
+    public class KirikiriTjsScript : StructuredScriptData, IScript
     {
         private IScript? _innerScript;
         private KirikiriTjsTextScript? _textScript;
@@ -54,9 +54,9 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             }
         }
 
-        public bool SupportsStructuredData => _textScript?.SupportsStructuredData ?? false;
+        public override bool SupportsStructuredData => _textScript?.SupportsStructuredData ?? false;
 
-        public void ExportStructuredData(ScriptLocation destination)
+        public override void ExportStructuredData(ScriptLocation destination)
         {
             if (_textScript == null)
                 throw new NotSupportedException("The loaded TJS file does not expose structured data.");
@@ -64,7 +64,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             _textScript.ExportStructuredData(destination);
         }
 
-        public void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
+        public override void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
         {
             if (_textScript == null)
                 throw new NotSupportedException("The loaded TJS file does not expose structured data.");
