@@ -262,7 +262,7 @@ namespace VNTextPatch.Shared.Scripts
         {
             get
             {
-                return Directory.EnumerateFiles(FolderPath, "*" + Extension, SearchOption.AllDirectories)
+                return Directory.EnumerateFiles(FolderPath, "*", SearchOption.AllDirectories)
                     .Select(f => Path.GetRelativePath(Name, f))
                     .Where(f => IsSupportedExtension(Path.GetExtension(f)));
             }

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using VNTextPatch.Shared.Scripts;
 
 namespace VNTextPatch.Shared
 {
@@ -14,14 +15,11 @@ namespace VNTextPatch.Shared
 
         // on extraction, the input script provides the strings of each file with `GetStrings()` (no args), 
         // that's why it needs to be reloaded at each iteration. while `WritePatched` can be stateless.
-        private readonly IScript _inputScript;
         private readonly IScript _textScript;
 
         public Extracter(IScriptCollection inputCollection, IScriptCollection textCollection)
         {
             _inputCollection = inputCollection;
-            _inputScript = inputCollection.GetTemporaryScript();
-
             _textCollection = textCollection;
             _textScript = _textCollection.GetTemporaryScript();
         }
@@ -48,14 +46,22 @@ namespace VNTextPatch.Shared
             var inputLocation = new ScriptLocation(_inputCollection, inputScriptName);
             var textLocation = new ScriptLocation(_textCollection, textScriptName);
 
-            _inputScript.Load(inputLocation);
-            if (_inputScript is StructuredScriptData structured && structured.SupportsStructuredData)
+            var inputCollection = _inputCollection as FolderScriptCollection;
+
+            var inputScript = inputCollection is null
+                ? _inputCollection.GetTemporaryScript()
+                : FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
+
+            inputScript.Load(inputLocation);
+            if (inputScript is StructuredScriptData structured && structured.SupportsStructuredData)
             {
                 structured.TryExportStructuredData(textLocation, inputLocation);
                 return;
             }
+            else if (inputCollection is not null && Path.GetExtension(inputScriptName) != inputCollection.Extension)
+                return;
 
-            List<ScriptString> strings = _inputScript.GetStrings().ToList();
+            List<ScriptString> strings = inputScript.GetStrings().ToList();
 
             if (strings.Count == 0)
             {
@@ -88,7 +94,7 @@ namespace VNTextPatch.Shared
                 try
                 {
                     string textScriptName;
-                    if (!string.IsNullOrEmpty(_inputScript.Extension))
+                    if (!string.IsNullOrEmpty(_inputCollection.GetTemporaryScript().Extension))
                         textScriptName = Path.ChangeExtension(inputScriptName, _textScript.Extension);
                     else
                         textScriptName = inputScriptName + _textScript.Extension;
