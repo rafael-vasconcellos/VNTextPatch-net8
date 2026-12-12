@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using VNTextPatch.Shared.Scripts;
 
 namespace VNTextPatch.Shared
 {
@@ -26,15 +27,21 @@ namespace VNTextPatch.Shared
 
         public virtual string TargetExtension => ".jsonl";
 
+        public virtual IScriptCollection GetCollection(string scriptName, string folderPath)
+        {
+            return new FolderScriptCollection(folderPath, TargetExtension);
+        }
+
         public virtual void TryExportStructuredData(ScriptLocation destination, ScriptLocation source)
         {
-            var destinationLocation = destination.ScriptNameExtension == TargetExtension?
-                destination : ScriptLocation.FromFilePath(
-                    Path.ChangeExtension(destination.ToFilePath(), TargetExtension)
-                );
+            ScriptLocation destinationLocation = ScriptLocation.Build(
+                destination.ScriptNameWithoutExtension + TargetExtension, 
+                GetCollection(destination.ScriptNameWithoutExtension, destination.ToFolderPath())
+            );
+
             string structuredPath = destinationLocation.ToFilePath();
             bool needsExport = !File.Exists(structuredPath) ||
-                                new FileInfo(structuredPath).Length == 0;
+                               new FileInfo(structuredPath).Length == 0;
 
             if (needsExport)
             {
@@ -45,6 +52,11 @@ namespace VNTextPatch.Shared
             {
                 AppLogging.Default.LogInformation($"{source.ScriptName}: structured metadata already exists; keeping it");
             }
+
+            IDisposable? destinationCollection = destinationLocation.Collection as IDisposable;
+            destinationCollection?.Dispose();
         }
+
     }
+
 }
