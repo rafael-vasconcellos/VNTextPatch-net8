@@ -77,9 +77,9 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             _script = script;
         }
 
-                /// <summary>
-        /// Writes one "text" entry per extracted string to a YAML file (one file per
-        /// script), in source order. Edit the label to "updated_text" to have it inserted.
+        /// <summary>
+        /// Writes labeled entries to the shared structured.yaml file, keyed by script name.
+        /// Edit the label to "updated_text" to have it inserted.
         /// </summary>
         public override void ExportStructuredData(ScriptLocation destination)
         {
@@ -115,7 +115,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         /// <summary>
         /// Replaces the strings labeled "updated_text" and leaves everything else
-        /// untouched. When nothing is labeled, the copied source file is not rewritten.
+        /// untouched. Supports the shared structured.yaml format and legacy per-script files.
         /// </summary>
         public override void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
         {
@@ -124,12 +124,24 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             if (!IsYamlFile(source))
                 throw new NotSupportedException(YamlFolderRequired);
 
-            // Scripts without strings have no YAML file, so there is nothing to insert.
-            string path = source.ToFilePath();
-            if (_segments.Count == 0 && !File.Exists(path))
-                return;
+            List<YamlEntry>? entries = ReadLabeledScripts(source)
+                .FirstOrDefault(labeledScript =>
+                    string.Equals(
+                        labeledScript.Key,
+                        source.ScriptNameWithoutExtension,
+                        StringComparison.Ordinal))
+                .Value;
 
-            List<YamlEntry> entries = YamlScriptSerializer.ReadLabeledScript(path);
+            // Scripts without strings have no entry in either YAML layout.
+            if (entries == null)
+            {
+                if (_segments.Count == 0)
+                    return;
+
+                throw new InvalidDataException(
+                    $"{source.ScriptName}: no labeled entries were found in the YAML data.");
+            }
+
             if (entries.Count != _segments.Count)
                 throw new InvalidDataException(
                     $"{source.ScriptName}: the YAML has {entries.Count} entries but the TJS file has " +
@@ -166,6 +178,34 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             File.WriteAllText(destination.ToFilePath(), patched.ToString(), _writeEncoding);
         }
 
+        /// <summary>
+        /// Reads labeled scripts from the shared structured.yaml file. If it does not
+        /// exist, treats the source YAML file as the legacy single-script format.
+        /// </summary>
+        private static IEnumerable<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(
+            ScriptLocation source)
+        {
+            string structuredPath = Path.Combine(source.ToFolderPath(), "structured.yaml");
+            if (File.Exists(structuredPath))
+            {
+                foreach (KeyValuePair<string, List<YamlEntry>> labeledScript in
+                         YamlScriptSerializer.ReadLabeledScripts(structuredPath))
+                {
+                    yield return labeledScript;
+                }
+
+                yield break;
+            }
+
+            string legacyPath = source.ToFilePath();
+            if (!File.Exists(legacyPath))
+                yield break;
+
+            yield return new KeyValuePair<string, List<YamlEntry>>(
+                source.ScriptNameWithoutExtension,
+                YamlScriptSerializer.ReadLabeledScript(legacyPath));
+        }
+
         // A replacement that changes the structure would silently produce a broken
         // script, so reject it and point at the entry instead.
         private static void ValidateReplacement(string scriptName, int entryNumber, Segment segment, string script, string text)
@@ -196,7 +236,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         }
 
         private const string YamlFolderRequired =
-            "Plain-text TJS files are exported as one YAML file per script. Use a folder as the " +
+            "Plain-text TJS files are exported as structured YAML. Use a folder as the " +
             "text path together with --output=yaml, e.g. `extractlocal <source> <folder> --output=yaml`.";
 
         private static bool IsYamlFile(ScriptLocation location)
