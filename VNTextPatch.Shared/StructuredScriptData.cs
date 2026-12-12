@@ -39,11 +39,7 @@ namespace VNTextPatch.Shared
                 GetCollection(destination.ScriptNameWithoutExtension, destination.ToFolderPath())
             );
 
-            string structuredPath = destinationLocation.ToFilePath();
-            bool needsExport = !File.Exists(structuredPath) ||
-                               new FileInfo(structuredPath).Length == 0;
-
-            if (needsExport)
+            if (!destinationLocation.Collection.Exists(destinationLocation.ScriptName))
             {
                 ExportStructuredData(destinationLocation);
                 AppLogging.Default.LogInformation($"{source.ScriptName} -> {destinationLocation.ScriptName}: structured metadata");

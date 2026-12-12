@@ -20,6 +20,9 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         public override string TargetExtension =>
             _textScript?.TargetExtension ?? base.TargetExtension;
 
+        public override IScriptCollection GetCollection(string scriptName, string folderPath) =>
+            _textScript?.GetCollection(scriptName, folderPath) ?? base.GetCollection(scriptName, folderPath);
+
         public void Load(ScriptLocation location)
         {
             _innerScript = null;

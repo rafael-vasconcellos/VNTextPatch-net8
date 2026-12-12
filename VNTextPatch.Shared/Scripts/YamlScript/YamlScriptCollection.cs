@@ -74,7 +74,7 @@ namespace VNTextPatch.Shared.Scripts
 
         public bool Exists(string scriptName)
         {
-            return _scripts.ContainsKey(scriptName);
+            return _scripts.ContainsKey(Path.GetFileNameWithoutExtension(scriptName));
         }
 
         public void Add(string scriptName)
