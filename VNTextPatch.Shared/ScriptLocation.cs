@@ -40,9 +40,28 @@ namespace VNTextPatch.Shared
             return Collection.Name;
         }
 
+        public string ToFolderPath()
+        {
+            return Path.GetDirectoryName(ToFilePath())
+                ?? throw new Exception("Directory is null.");
+        }
+
         public override string ToString()
         {
             return $"{Collection.Name}\\{ScriptName}";
+        }
+
+        public static ScriptLocation FromFilePath(
+            IEnumerable<string> path, IScriptCollection? collection = null)
+        {
+            return FromFilePath(Path.Combine(path.ToArray()), collection);
+        }
+
+        public static ScriptLocation FromFilePath(
+            string filePath, IScriptCollection? collection, string? format = null)
+        {
+            if (collection != null) return Build(collection, Path.GetFileName(filePath));
+            return FromFilePath(filePath, format);
         }
 
         public static ScriptLocation FromFilePath(string filePath, string? format = null)
@@ -50,6 +69,12 @@ namespace VNTextPatch.Shared
             IScriptCollection collection = FolderScriptCollection.CreateForFile(filePath, format);
             return new ScriptLocation(collection, Path.GetFileName(filePath));
         }
+
+        public static ScriptLocation Build(IScriptCollection collection, string scriptName)
+        {
+            return new ScriptLocation(collection, scriptName);
+        }
+
     }
 
 }

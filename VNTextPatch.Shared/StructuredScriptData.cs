@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using VNTextPatch.Shared.Scripts;
 
 namespace VNTextPatch.Shared
 {
@@ -26,15 +27,19 @@ namespace VNTextPatch.Shared
 
         public virtual string TargetExtension => ".jsonl";
 
+        public virtual IScriptCollection? GetCollection(string? filePath = null) => null;
+
         public virtual void TryExportStructuredData(ScriptLocation destination, ScriptLocation source)
         {
-            var destinationLocation = destination.ScriptNameExtension == TargetExtension?
-                destination : ScriptLocation.FromFilePath(
-                    Path.ChangeExtension(destination.ToFilePath(), TargetExtension)
-                );
+            string scriptName = destination.Collection is FolderScriptCollection?
+                destination.ScriptNameWithoutExtension : Path.Combine("structured", destination.ScriptNameWithoutExtension);
+            string destinationFilePath = Path.Combine(destination.ToFolderPath(), scriptName + TargetExtension);
+            ScriptLocation destinationLocation = ScriptLocation.FromFilePath(
+                destinationFilePath, GetCollection(destinationFilePath));
+
             string structuredPath = destinationLocation.ToFilePath();
             bool needsExport = !File.Exists(structuredPath) ||
-                                new FileInfo(structuredPath).Length == 0;
+                               new FileInfo(structuredPath).Length == 0;
 
             if (needsExport)
             {
