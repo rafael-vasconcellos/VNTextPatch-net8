@@ -39,18 +39,16 @@ namespace VNTextPatch.Shared
                 GetCollection(destination.ScriptNameWithoutExtension, destination.ToFolderPath())
             );
 
-            if (!destinationLocation.Collection.Exists(destinationLocation.ScriptName))
+            try
             {
-                ExportStructuredData(destinationLocation);
-                AppLogging.Default.LogInformation($"{source.ScriptName} -> {destinationLocation.ScriptName}: structured metadata");
+                if (!destinationLocation.Collection.Exists(destinationLocation.ScriptName))
+                    ExportStructuredData(destinationLocation);
             }
-            else
+            finally
             {
-                AppLogging.Default.LogInformation($"{source.ScriptName}: structured metadata already exists; keeping it");
+                IDisposable? destinationCollection = destinationLocation.Collection as IDisposable;
+                destinationCollection?.Dispose();
             }
-
-            IDisposable? destinationCollection = destinationLocation.Collection as IDisposable;
-            destinationCollection?.Dispose();
         }
 
     }
