@@ -58,28 +58,36 @@ namespace VNTextPatch.Shared.Scripts
 
         public static List<YamlEntry> ReadLabeledScript(TextReader reader, string sourceName)
         {
-            List<KeyValuePair<string, List<YamlEntry>>> scripts = ReadLabeledScripts(reader, sourceName);
-            if (scripts.Count != 1)
-            {
+            using IEnumerator<KeyValuePair<string, List<YamlEntry>>> scripts =
+                ReadLabeledScripts(reader, sourceName).GetEnumerator();
+
+            if (!scripts.MoveNext())
                 throw new InvalidDataException(
                     $"{sourceName}: expected exactly one script name mapped to a list of 'text'/'updated_text' entries.");
-            }
 
-            return scripts[0].Value;
+            List<YamlEntry> entries = scripts.Current.Value;
+            if (scripts.MoveNext())
+                throw new InvalidDataException(
+                    $"{sourceName}: expected exactly one script name mapped to a list of 'text'/'updated_text' entries.");
+
+            return entries;
         }
 
-        public static List<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(string path)
+        public static IEnumerable<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(string path)
         {
             using StreamReader reader = new StreamReader(path);
-            return ReadLabeledScripts(reader, Path.GetFileName(path));
+            foreach (KeyValuePair<string, List<YamlEntry>> script in
+                     ReadLabeledScripts(reader, Path.GetFileName(path)))
+            {
+                yield return script;
+            }
         }
 
-        public static List<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(TextReader reader, string sourceName)
+        public static IEnumerable<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(TextReader reader, string sourceName)
         {
             YamlStream yaml = LoadStream(reader, sourceName);
-            List<KeyValuePair<string, List<YamlEntry>>> scripts = new List<KeyValuePair<string, List<YamlEntry>>>();
             if (yaml.Documents.Count == 0)
-                return scripts;
+                yield break;
 
             if (yaml.Documents[0].RootNode is not YamlMappingNode root)
                 throw Error(sourceName, yaml.Documents[0].RootNode,
@@ -94,10 +102,8 @@ namespace VNTextPatch.Shared.Scripts
                     "the script content must be a list of entries.",
                     item => ReadLabeledEntry(sourceName, item));
 
-                scripts.Add(new KeyValuePair<string, List<YamlEntry>>(scriptName, entries));
+                yield return new KeyValuePair<string, List<YamlEntry>>(scriptName, entries);
             }
-
-            return scripts;
         }
 
         public static string SerializeDialogueScripts(IEnumerable<KeyValuePair<string, List<YamlEntry>>> scripts)
@@ -125,7 +131,7 @@ namespace VNTextPatch.Shared.Scripts
         public static void WriteLabeledScript(string path, string scriptName, IReadOnlyList<YamlEntry> entries)
         {
             WriteFile(
-                path,
+                path, 
                 SerializeLabeledScript(scriptName, entries)
             );
         }
