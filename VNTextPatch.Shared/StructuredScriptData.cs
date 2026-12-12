@@ -43,6 +43,10 @@ namespace VNTextPatch.Shared
             {
                 if (!destinationLocation.Collection.Exists(destinationLocation.ScriptName))
                     ExportStructuredData(destinationLocation);
+                else
+                {
+                    AppLogging.Default.LogInformation($"{source.ScriptName}: structured metadata already exists; skipping it");
+                }
             }
             finally
             {
