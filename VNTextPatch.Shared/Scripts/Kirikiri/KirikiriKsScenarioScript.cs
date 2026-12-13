@@ -22,8 +22,6 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         private ScriptStringType _currentStringType;
 
-        internal bool HasScenarioContent { get; private set; }
-
         public override string Extension => ".ks";
 
         protected override ArraySegment<byte> DecryptScript(ArraySegment<byte> data)
@@ -49,52 +47,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         protected override string PreprocessScript(string script)
         {
-            HasScenarioContent = ContainsScenarioContent(script);
             return Regex.Replace(script, @"\r\n *;.*?\r\n", "\r\n");
-        }
-
-        private static bool ContainsScenarioContent(string script)
-        {
-            using TrackingStringReader reader = new TrackingStringReader(script);
-            bool inScript = false;
-
-            while (true)
-            {
-                string? line = reader.ReadLine();
-                if (line == null)
-                    return false;
-
-                string trimmed = line.TrimStart();
-
-                if (trimmed == "[iscript]" || trimmed == "@iscript" ||
-                    trimmed.StartsWith("[macro", StringComparison.Ordinal) ||
-                    trimmed.StartsWith("@macro", StringComparison.Ordinal))
-                {
-                    inScript = true;
-                    continue;
-                }
-
-                if (trimmed == "[endscript]" || trimmed == "@endscript" ||
-                    trimmed == "[endmacro]" || trimmed == "@endmacro")
-                {
-                    inScript = false;
-                    continue;
-                }
-
-                if (inScript || string.IsNullOrWhiteSpace(trimmed) ||
-                    trimmed.StartsWith(";", StringComparison.Ordinal) ||
-                    trimmed.StartsWith("[", StringComparison.Ordinal) ||
-                    trimmed.StartsWith("@", StringComparison.Ordinal) ||
-                    trimmed.StartsWith("*", StringComparison.Ordinal) ||
-                    trimmed.StartsWith("#", StringComparison.Ordinal))
-                {
-                    continue;
-                }
-
-                // A non-command line outside script/macro blocks is KAG
-                // scenario text (dialogue, narration, or a selectable label).
-                return true;
-            }
         }
 
         protected override IEnumerable<Range> GetRanges(string script)
