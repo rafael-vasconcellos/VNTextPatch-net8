@@ -19,7 +19,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         private readonly record struct Segment(int Offset, int Length);
 
         private static readonly Regex ExpressionAttributeRegex = new Regex(
-            @"(?:^|\\s)exp\\s*=\\s*(?:""(?<double>(?:\\\\.|[^""])*)""|'(?<single>(?:\\\\.|[^'])*)')",
+            @"(?:^|\s)exp\s*=\s*(?:""(?<double>(?:\\.|[^""])*)""|'(?<single>(?:\\.|[^'])*)')",
             RegexOptions.Compiled);
 
         private Encoding _writeEncoding = StringUtil.SjisTunnelEncoding;
@@ -112,7 +112,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                     $"{_segments.Count} strings. Entries cannot be added, removed or reordered.");
             }
 
-            string newLine = script.Contains("\\r\\n") ? "\\r\\n" : "\\n";
+            string newLine = script.Contains("\r\n") ? "\r\n" : "\n";
             StringBuilder patched = new StringBuilder(script.Length);
             int copied = 0;
             int updated = 0;
@@ -124,8 +124,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
                 Segment segment = _segments[i];
                 string text = (entries[i].Message ?? string.Empty)
-                    .Replace("\\r\\n", "\\n")
-                    .Replace("\\n", newLine);
+                    .Replace("\r\n", "\n")
+                    .Replace("\n", newLine);
 
                 ValidateReplacement(source.ScriptName, i + 1, segment, script, text);
 
@@ -177,8 +177,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             {
                 int lineEnd = lineStart;
                 while (lineEnd < script.Length &&
-                       script[lineEnd] != '\\r' &&
-                       script[lineEnd] != '\\n')
+                       script[lineEnd] != '\r' &&
+                       script[lineEnd] != '\n')
                 {
                     lineEnd++;
                 }
@@ -187,9 +187,9 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 string trimmed = line.TrimStart();
 
                 int nextLine = lineEnd;
-                if (nextLine < script.Length && script[nextLine] == '\\r')
+                if (nextLine < script.Length && script[nextLine] == '\r')
                     nextLine++;
-                if (nextLine < script.Length && script[nextLine] == '\\n')
+                if (nextLine < script.Length && script[nextLine] == '\n')
                     nextLine++;
 
                 if (trimmed == "[iscript]" || trimmed == "@iscript")
@@ -256,8 +256,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 {
                     position += 2;
                     while (position < end &&
-                           script[position] != '\\r' &&
-                           script[position] != '\\n')
+                           script[position] != '\r' &&
+                           script[position] != '\n')
                     {
                         position++;
                     }
@@ -281,7 +281,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                     continue;
                 }
 
-                if (current != '"' && current != '\\'')
+                if (current != '"' && current != '\'')
                 {
                     position++;
                     continue;
@@ -294,15 +294,15 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 {
                     current = script[position];
 
-                    if (current == '\\\\')
+                    if (current == '\\')
                     {
                         if (position + 1 >= end)
                         {
                             position++;
                         }
-                        else if (script[position + 1] == '\\r' &&
+                        else if (script[position + 1] == '\r' &&
                                  position + 2 < end &&
-                                 script[position + 2] == '\\n')
+                                 script[position + 2] == '\n')
                         {
                             position += 3;
                         }
@@ -327,7 +327,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                         break;
                     }
 
-                    if (current == '\\r' || current == '\\n')
+                    if (current == '\r' || current == '\n')
                         break;
 
                     position++;
@@ -343,8 +343,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             string text)
         {
             char quote = script[segment.Offset - 1];
-            bool valid = !text.Contains("\\r") &&
-                         !text.Contains("\\n") &&
+            bool valid = !text.Contains("\r") &&
+                         !text.Contains("\n") &&
                          !HasUnescapedQuote(text, quote);
 
             if (!valid)
@@ -353,7 +353,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 throw new InvalidDataException(
                     $"{scriptName}: entry {entryNumber} would break the TJS string literal " +
                     "(use an escaped quote or the other quote style): " +
-                    preview.Replace("\\r", "").Replace("\\n", " "));
+                    preview.Replace("\r", "").Replace("\n", " "));
             }
         }
 
@@ -361,7 +361,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         {
             for (int i = 0; i < text.Length; i++)
             {
-                if (text[i] == '\\\\')
+                if (text[i] == '\\')
                     i++;
                 else if (text[i] == quote)
                     return true;
