@@ -106,7 +106,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             var path = Path.Combine(destination.ToFolderPath(), "structured_tjs.yaml");
             if (YamlScriptSerializer.UpdateLabeledScript(path, destination.ScriptNameWithoutExtension, entries, false))
             {
-                AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings: structured metadata");
+                AppLogging.Default.LogInformation($"{destination.ScriptNameWithoutExtension}: {entries.Count} strings: structured metadata");
                 return;
             }
 
@@ -174,6 +174,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             if (updated == 0)
                 return;
 
+            AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings: structured metadata");
             patched.Append(script, copied, script.Length - copied);
             File.WriteAllText(destination.ToFilePath(), patched.ToString(), _writeEncoding);
         }

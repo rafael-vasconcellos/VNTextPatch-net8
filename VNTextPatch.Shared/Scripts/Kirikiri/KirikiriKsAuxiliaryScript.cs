@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.Logging;
 using VNTextPatch.Shared;
 using VNTextPatch.Shared.Scripts;
 using VNTextPatch.Shared.Util;
@@ -72,11 +73,14 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 .ToList();
 
             string path = Path.Combine(destination.ToFolderPath(), "structured_ks.yaml");
-            YamlScriptSerializer.UpdateLabeledScript(
-                path,
-                destination.ScriptNameWithoutExtension,
-                entries,
-                overwrite: false);
+            if(YamlScriptSerializer.UpdateLabeledScript(
+                path, destination.ScriptNameWithoutExtension, entries, overwrite: false))
+            {
+                AppLogging.Default.LogInformation($"{destination.ScriptNameWithoutExtension}: {entries.Count} strings: structured metadata");
+                return;
+            }
+
+            AppLogging.Default.LogInformation($"{destination.ScriptNameWithoutExtension}: structured metadata already exists; keeping it");
         }
 
         public override void ImportStructuredData(
@@ -138,6 +142,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             if (updated == 0)
                 return;
 
+            AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings: structured metadata");
             patched.Append(script, copied, script.Length - copied);
             File.WriteAllText(destination.ToFilePath(), patched.ToString(), _writeEncoding);
         }
