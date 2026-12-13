@@ -370,34 +370,44 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             return false;
         }
 
-        private static Encoding GetReadEncoding(ArraySegment<byte> data)
+        private Encoding GetReadEncoding(ArraySegment<byte> data)
         {
             if (data.Count >= 4 &&
                 data[0] == 0xFF && data[1] == 0xFE &&
                 data[2] == 0x00 && data[3] == 0x00)
             {
-                return new UTF32Encoding(bigEndian: false, byteOrderMark: true);
+                _writeEncoding = new UTF32Encoding(bigEndian: false, byteOrderMark: true);
+                return _writeEncoding;
             }
 
             if (data.Count >= 4 &&
                 data[0] == 0x00 && data[1] == 0x00 &&
                 data[2] == 0xFE && data[3] == 0xFF)
             {
-                return new UTF32Encoding(bigEndian: true, byteOrderMark: true);
+                _writeEncoding = new UTF32Encoding(bigEndian: true, byteOrderMark: true);
+                return _writeEncoding;
             }
 
             if (data.Count >= 3 &&
                 data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF)
             {
-                return new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+                _writeEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+                return _writeEncoding;
             }
 
             if (data.Count >= 2 && data[0] == 0xFF && data[1] == 0xFE)
-                return Encoding.Unicode;
+            {
+                _writeEncoding = Encoding.Unicode;
+                return _writeEncoding;
+            }
 
             if (data.Count >= 2 && data[0] == 0xFE && data[1] == 0xFF)
-                return Encoding.BigEndianUnicode;
+            {
+                _writeEncoding = Encoding.BigEndianUnicode;
+                return _writeEncoding;
+            }
 
+            _writeEncoding = StringUtil.SjisTunnelEncoding;
             return StringUtil.SjisEncoding;
         }
 
