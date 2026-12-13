@@ -29,7 +29,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             KirikiriKsScenarioScript scenario = new KirikiriKsScenarioScript();
             scenario.Load(location);
 
-            if (scenario.HasScenarioContent)
+            if (scenario.GetStrings().Any())
             {
                 _scenarioScript = scenario;
             }
