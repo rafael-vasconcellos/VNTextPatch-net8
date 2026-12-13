@@ -13,7 +13,7 @@ Este levantamento foi feito a partir dos parsers registrados em `VNTextPatch.Sha
 | `.cst` | CatSystem | `CatSystemScript` | Scripts da engine CatSystem. |
 | `.dat` | Kaguya | `KaguyaScript` | Arquivos de script usados pelo parser Kaguya. |
 | `.hst` | SH System | `ShSystemScript` | Scripts da engine SH System. |
-| `.ks` | KiriKiri | `KirikiriKsScript` | Cenários KAG/KiriKiri em texto. |
+| `.ks` | KiriKiri | `KirikiriKsScript` | Dispatcher para cenários KAG/KiriKiri e conteúdo auxiliar estruturado. |
 | `.map` | Silky's | `SilkysMapScript` | Mapas de strings usados em jogos Silky's. |
 | `.mes` | Silky's | `SilkysMesScript` | Scripts MES para engines Silky's / AI6WIN / Silky's Plus. |
 | `.mjo` | Majiro | `MajiroScript` | Scripts compilados da engine Majiro. |
