@@ -71,7 +71,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 })
                 .ToList();
 
-            string path = Path.Combine(destination.ToFolderPath(), "structured.yaml");
+            string path = Path.Combine(destination.ToFolderPath(), "structured_ks.yaml");
             YamlScriptSerializer.UpdateLabeledScript(
                 path,
                 destination.ScriptNameWithoutExtension,
@@ -145,7 +145,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         private static IEnumerable<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(
             ScriptLocation source)
         {
-            string structuredPath = Path.Combine(source.ToFolderPath(), "structured.yaml");
+            string structuredPath = Path.Combine(source.ToFolderPath(), "structured_ks.yaml");
             if (File.Exists(structuredPath))
             {
                 foreach (KeyValuePair<string, List<YamlEntry>> item in

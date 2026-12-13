@@ -78,7 +78,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         }
 
         /// <summary>
-        /// Writes labeled entries to the shared structured.yaml file, keyed by script name.
+        /// Writes labeled entries to the shared structured_tjs.yaml file, keyed by script name.
         /// Edit the label to "updated_text" to have it inserted.
         /// </summary>
         public override void ExportStructuredData(ScriptLocation destination)
@@ -103,7 +103,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 })
                 .ToList();
 
-            var path = Path.Combine(destination.ToFolderPath(), "structured.yaml");
+            var path = Path.Combine(destination.ToFolderPath(), "structured_tjs.yaml");
             if (YamlScriptSerializer.UpdateLabeledScript(path, destination.ScriptNameWithoutExtension, entries, false))
             {
                 AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings: structured metadata");
@@ -115,7 +115,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         /// <summary>
         /// Replaces the strings labeled "updated_text" and leaves everything else
-        /// untouched. Supports the shared structured.yaml format and legacy per-script files.
+        /// untouched. Supports the shared structured_tjs.yaml format and legacy per-script files.
         /// </summary>
         public override void ImportStructuredData(ScriptLocation source, ScriptLocation destination)
         {
@@ -179,13 +179,13 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
         }
 
         /// <summary>
-        /// Reads labeled scripts from the shared structured.yaml file. If it does not
+        /// Reads labeled scripts from the shared structured_tjs.yaml file. If it does not
         /// exist, treats the source YAML file as the legacy single-script format.
         /// </summary>
         private static IEnumerable<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(
             ScriptLocation source)
         {
-            string structuredPath = Path.Combine(source.ToFolderPath(), "structured.yaml");
+            string structuredPath = Path.Combine(source.ToFolderPath(), "structured_tjs.yaml");
             if (File.Exists(structuredPath))
             {
                 foreach (KeyValuePair<string, List<YamlEntry>> labeledScript in
