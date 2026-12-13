@@ -345,7 +345,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             char quote = script[segment.Offset - 1];
             bool valid = !text.Contains("\r") &&
                          !text.Contains("\n") &&
-                         !HasUnescapedQuote(text, quote);
+                         !HasUnescapedQuote(text, quote) &&
+                         !EndsWithUnescapedBackslash(text);
 
             if (!valid)
             {
@@ -368,6 +369,15 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             }
 
             return false;
+        }
+
+        private static bool EndsWithUnescapedBackslash(string text)
+        {
+            int trailingBackslashes = 0;
+            for (int i = text.Length - 1; i >= 0 && text[i] == '\\'; i--)
+                trailingBackslashes++;
+
+            return trailingBackslashes % 2 != 0;
         }
 
         private Encoding GetReadEncoding(ArraySegment<byte> data)
