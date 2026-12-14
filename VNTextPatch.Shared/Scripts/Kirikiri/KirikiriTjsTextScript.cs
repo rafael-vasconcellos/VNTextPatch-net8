@@ -135,11 +135,10 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             // Scripts without strings have no entry in either YAML layout.
             if (entries == null)
             {
-                if (_segments.Count == 0)
-                    return;
-
-                throw new InvalidDataException(
-                    $"{source.ScriptName}: no labeled entries were found in the YAML data.");
+                if (_segments.Count == 0) return;
+                AppLogging.Default.LogWarning(
+                    $"{source.ScriptNameWithoutExtension}: no labeled entries were found in the YAML data.");
+                return;
             }
 
             if (entries.Count != _segments.Count)
