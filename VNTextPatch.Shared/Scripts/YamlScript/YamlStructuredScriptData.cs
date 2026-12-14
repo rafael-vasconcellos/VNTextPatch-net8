@@ -141,7 +141,7 @@ namespace VNTextPatch.Shared.Scripts
         /// Reads the shared YAML file, or falls back to the legacy per-script YAML file.
         /// The iterator keeps the same lazy, single-pass behavior for both formats.
         /// </summary>
-        protected IEnumerable<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(
+        private IEnumerable<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(
             ScriptLocation source)
         {
             string structuredPath = Path.Combine(source.ToFolderPath(), StructuredFileName);
