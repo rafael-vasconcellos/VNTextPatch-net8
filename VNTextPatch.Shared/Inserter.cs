@@ -69,29 +69,28 @@ namespace VNTextPatch.Shared
                 : FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
             inputOutputScript.Load(inputLocation);
 
-            if (inputOutputScript is StructuredScriptData structured)
+            if (inputOutputScript is StructuredScriptData structured && 
+                structured.SupportsStructuredData)
             {
-                if (structured.SupportsStructuredData)
-                {
-                    // Begin with the original binary so any fields not represented
-                    // in the editable JSON remain byte-for-byte intact.
-                    Logger.LogInformation($"{inputScriptName}: Importing structured data...");
-                    _outputCollection.Add(outputScriptName, inputLocation);
-                    structured.ImportStructuredData(textLocation, outputLocation);
-                    return;
-                }
-                else if (!_textCollection.Exists(textScriptName))
-                {
-                    _outputCollection.Add(inputScriptName, new ScriptLocation(_inputCollection, inputScriptName));
-                    AddInputScriptMessageCount(inputScriptName);
-                    return;
-                }
+                // Begin with the original binary so any fields not represented
+                // in the editable JSON remain byte-for-byte intact.
+                Logger.LogInformation($"{inputScriptName}: Importing structured data...");
+                _outputCollection.Add(outputScriptName, inputLocation);
+                structured.ImportStructuredData(textLocation, outputLocation);
+                return;
             }
             else if (inputCollection is not null &&
                 !Path.GetExtension(inputScriptName).Equals(
                     inputCollection.Extension,
                     StringComparison.OrdinalIgnoreCase))
                 return;
+
+            else if (!_textCollection.Exists(textScriptName))
+            {
+                _outputCollection.Add(inputScriptName, new ScriptLocation(_inputCollection, inputScriptName));
+                AddInputScriptMessageCount(inputScriptName);
+                return;
+            }
 
             _textScript.Load(textLocation);
             List<ScriptString> strings = _textScript.GetStrings().ToList();
