@@ -133,10 +133,10 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 updated++;
             }
 
+            AppLogging.Default.LogInformation($"{source.ScriptName}: {updated}/{_segments.Count} strings inserted");
             if (updated == 0)
                 return;
 
-            AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings: structured metadata");
             patched.Append(script, copied, script.Length - copied);
             File.WriteAllText(destination.ToFilePath(), patched.ToString(), _writeEncoding);
         }

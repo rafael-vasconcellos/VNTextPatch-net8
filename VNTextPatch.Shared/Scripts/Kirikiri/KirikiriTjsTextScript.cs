@@ -166,7 +166,6 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             if (updated == 0)
                 return;
 
-            AppLogging.Default.LogInformation($"{destination.ScriptName}: {entries.Count} strings: structured metadata");
             patched.Append(script, copied, script.Length - copied);
             File.WriteAllText(destination.ToFilePath(), patched.ToString(), _writeEncoding);
         }
