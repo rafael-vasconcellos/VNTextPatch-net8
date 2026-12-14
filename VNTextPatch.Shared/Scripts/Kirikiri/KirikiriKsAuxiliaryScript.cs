@@ -48,8 +48,10 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 buffer,
                 data.Offset + preambleLength,
                 data.Count - preambleLength);
+            List<Segment> segments = GetSegments(script).OrderBy(segment => segment.Offset).ToList();
 
-            _segments = GetSegments(script).OrderBy(segment => segment.Offset).ToList();
+            if (segments.Count == 0) return;
+            _segments = segments;
             _script = script;
         }
 
