@@ -1,8 +1,8 @@
 using System;
+using System.Text;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using Microsoft.Extensions.Logging;
 using VNTextPatch.Shared.Util;
 
@@ -18,9 +18,13 @@ namespace VNTextPatch.Shared.Scripts
             "Kirikiri text resources are exported as structured YAML. " +
             "Use a folder as the text path together with --output=yaml.";
 
+        protected Encoding WriteEncoding { get; set; } = StringUtil.SjisTunnelEncoding;
+
         protected string? Script { get; set; }
 
-        protected Encoding WriteEncoding { get; set; } = StringUtil.SjisTunnelEncoding;
+        public sealed override bool SupportsStructuredData => Script != null;
+
+        public sealed override string TargetExtension => ".yaml";
 
         protected abstract string StructuredFileName { get; }
 
@@ -35,10 +39,6 @@ namespace VNTextPatch.Shared.Scripts
             int entryNumber,
             int segmentIndex,
             string text);
-
-        public sealed override string TargetExtension => ".yaml";
-
-        public sealed override bool SupportsStructuredData => Script != null;
 
         public sealed override void ExportStructuredData(ScriptLocation destination)
         {
