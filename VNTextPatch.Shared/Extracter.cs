@@ -58,7 +58,10 @@ namespace VNTextPatch.Shared
                 structured.TryExportStructuredData(textLocation, inputLocation);
                 return;
             }
-            else if (inputCollection is not null && Path.GetExtension(inputScriptName) != inputCollection.Extension)
+            else if (inputCollection is not null &&
+                !Path.GetExtension(inputScriptName).Equals(
+                    inputCollection.Extension,
+                    StringComparison.OrdinalIgnoreCase))
                 return;
 
             List<ScriptString> strings = inputScript.GetStrings().ToList();

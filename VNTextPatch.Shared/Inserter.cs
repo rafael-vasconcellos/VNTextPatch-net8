@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using VNTextPatch.Shared.Scripts;
 
 namespace VNTextPatch.Shared
 {
@@ -14,7 +15,6 @@ namespace VNTextPatch.Shared
         private readonly IScriptCollection _outputCollection;
 
         private readonly IScript _textScript;
-        private readonly IScript _inputOutputScript; // input and output use the same script (ybn, ks, etc.)
 
         private int Translated = 0;
         private int Total = 0;
@@ -28,7 +28,6 @@ namespace VNTextPatch.Shared
             if (inputCollection.GetType() != outputCollection.GetType())
                 throw new ArgumentException("Input and output collections must have the same type");
 
-            _inputOutputScript = inputCollection.GetTemporaryScript();
             _textScript = textCollection.GetTemporaryScript();
         }
 
@@ -59,28 +58,41 @@ namespace VNTextPatch.Shared
 
         public void InsertOne(string inputScriptName, string textScriptName, string outputScriptName)
         {
-            if (!_inputCollection.Exists(inputScriptName))
-                throw new FileNotFoundException($"{inputScriptName} does not exist in {_inputCollection.Name}");
-
-            if (!_textCollection.Exists(textScriptName))
-                throw new FileNotFoundException($"{textScriptName} does not exist in {_textCollection.Name}");
-
             var inputLocation = new ScriptLocation(_inputCollection, inputScriptName);
             var textLocation = new ScriptLocation(_textCollection, textScriptName);
             var outputLocation = new ScriptLocation(_outputCollection, outputScriptName);
 
-            _inputOutputScript.Load(inputLocation);
+            // input and output use the same script (ybn, ks, etc.)
+            var inputCollection = _inputCollection as FolderScriptCollection;
+            var inputOutputScript = inputCollection is null
+                ? _inputCollection.GetTemporaryScript()
+                : FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
+            inputOutputScript.Load(inputLocation);
 
-            if (_inputOutputScript is StructuredScriptData structured &&
-                structured.SupportsStructuredData)
+            if (inputOutputScript is StructuredScriptData structured)
             {
-                // Begin with the original binary so any fields not represented
-                // in the editable JSON remain byte-for-byte intact.
-                _outputCollection.Add(outputScriptName, inputLocation);
-                structured.ImportStructuredData(textLocation, outputLocation);
-                Logger.LogInformation($"{inputScriptName} -> {outputScriptName}: structured metadata applied");
-                return;
+                if (structured.SupportsStructuredData)
+                {
+                    // Begin with the original binary so any fields not represented
+                    // in the editable JSON remain byte-for-byte intact.
+                    Console.WriteLine("Importing structured data...");
+                    _outputCollection.Add(outputScriptName, inputLocation);
+                    structured.ImportStructuredData(textLocation, outputLocation);
+                    Logger.LogInformation($"{inputScriptName} -> {outputScriptName}: structured metadata applied");
+                    return;
+                }
+                else if (!_textCollection.Exists(textScriptName))
+                {
+                    _outputCollection.Add(inputScriptName, new ScriptLocation(_inputCollection, inputScriptName));
+                    AddInputScriptMessageCount(inputScriptName);
+                    return;
+                }
             }
+            else if (inputCollection is not null &&
+                !Path.GetExtension(inputScriptName).Equals(
+                    inputCollection.Extension,
+                    StringComparison.OrdinalIgnoreCase))
+                return;
 
             _textScript.Load(textLocation);
             List<ScriptString> strings = _textScript.GetStrings().ToList();
@@ -90,7 +102,7 @@ namespace VNTextPatch.Shared
             Translated += textCount; Total += inputCount;
 
             _outputCollection.Add(outputScriptName);
-            _inputOutputScript.WritePatched(strings, outputLocation);
+            inputOutputScript.WritePatched(strings, outputLocation);
         }
 
         public void InsertAll()
@@ -98,27 +110,27 @@ namespace VNTextPatch.Shared
             foreach (string inputScriptName in _inputCollection.Scripts)
             {
                 string textScriptName;
-                if (!string.IsNullOrEmpty(_inputOutputScript.Extension))
+                if (!string.IsNullOrEmpty(_inputCollection.GetTemporaryScript().Extension))
                     textScriptName = Path.ChangeExtension(inputScriptName, _textScript.Extension);
                 else
                     textScriptName = inputScriptName + _textScript.Extension;
 
-                if (_textCollection.Exists(textScriptName))
+                try
                 {
                     InsertOne(inputScriptName, textScriptName, inputScriptName);
                 }
-                else
+                catch (Exception e)
                 {
-                    _outputCollection.Add(inputScriptName, new ScriptLocation(_inputCollection, inputScriptName));
-                    AddInputScriptMessageCount(inputScriptName);
+                    Logger.LogError(e.Message);
                 }
             }
         }
 
         private void AddInputScriptMessageCount(string scriptName)
         {
-            _inputOutputScript.Load(new ScriptLocation(_inputCollection, scriptName));
-            var total = _inputOutputScript.GetStrings().Count(s => s.Type == ScriptStringType.Message);
+            var inputOutputScript = _inputCollection.GetTemporaryScript();
+            inputOutputScript.Load(new ScriptLocation(_inputCollection, scriptName));
+            var total = inputOutputScript.GetStrings().Count(s => s.Type == ScriptStringType.Message);
             Statistics?.Total += total;
             Total += total;
         }
