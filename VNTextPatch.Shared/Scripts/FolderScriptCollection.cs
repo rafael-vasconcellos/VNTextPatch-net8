@@ -82,8 +82,7 @@ namespace VNTextPatch.Shared.Scripts
             string? firstFilePath = Directory.EnumerateFiles(folderPath, "*", SearchOption.AllDirectories)
                 .FirstOrDefault(f => IsSupportedExtension(Path.GetExtension(f)));
             string extension = firstFilePath != null? 
-                Path.GetExtension(firstFilePath).ToLower() :
-                "." + GlobalVariables.OutputFormat;
+                Path.GetExtension(firstFilePath).ToLower() : GlobalVariables.OutputFormat;
 
             return Create(folderPath, extension, format);
         }
@@ -94,7 +93,7 @@ namespace VNTextPatch.Shared.Scripts
         /// to know about engine-specific collection implementations.
         /// </summary>
         public static FolderScriptCollection Create(
-            string folderPath, string? extension, string? format = null)
+            string folderPath, string extension, string? format = null)
         {
             /* if (YurisFolderScriptCollection.IsApplicable(folderPath, format) 
                 && Path.GetRelativePath(Directory.GetCurrentDirectory(), folderPath)
