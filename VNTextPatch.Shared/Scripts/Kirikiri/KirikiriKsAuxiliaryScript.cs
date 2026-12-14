@@ -125,7 +125,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                     .Replace("\r\n", "\n")
                     .Replace("\n", newLine);
 
-                ValidateReplacement(source.ScriptName, i + 1, segment, script, text);
+                if (!ValidateReplacement(source.ScriptName, i + 1, segment, script, text))
+                    continue;
 
                 patched.Append(script, copied, segment.Offset - copied);
                 patched.Append(text);
@@ -337,7 +338,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             }
         }
 
-        private static void ValidateReplacement(
+        private static bool ValidateReplacement(
             string scriptName,
             int entryNumber,
             Segment segment,
@@ -353,11 +354,14 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             if (!valid)
             {
                 string preview = text.Length > 60 ? text.Substring(0, 60) + "..." : text;
-                throw new InvalidDataException(
+                AppLogging.Default.LogError(
                     $"{scriptName}: entry {entryNumber} would break the TJS string literal " +
                     "(use an escaped quote or the other quote style): " +
                     preview.Replace("\r", "").Replace("\n", " "));
+                return false;
             }
+
+            return true;
         }
 
         private static bool HasUnescapedQuote(string text, char quote)

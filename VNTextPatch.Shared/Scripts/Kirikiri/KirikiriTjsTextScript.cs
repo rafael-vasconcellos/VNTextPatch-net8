@@ -154,7 +154,8 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                 string text = (entries[i].Message ?? string.Empty)
                     .Replace("\r\n", "\n")
                     .Replace("\n", newLine);
-                ValidateReplacement(source.ScriptName, i + 1, segment, script, text);
+                if (!ValidateReplacement(source.ScriptName, i + 1, segment, script, text)) 
+                    continue;
 
                 patched.Append(script, copied, segment.Offset - copied);
                 patched.Append(text);
@@ -203,7 +204,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
         // A replacement that changes the structure would silently produce a broken
         // script, so reject it and point at the entry instead.
-        private static void ValidateReplacement(string scriptName, int entryNumber, Segment segment, string script, string text)
+        private static bool ValidateReplacement(string scriptName, int entryNumber, Segment segment, string script, string text)
         {
             bool valid;
             if (segment.IsLiteral)
@@ -221,13 +222,16 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
             if (!valid)
             {
                 string preview = text.Length > 60 ? text.Substring(0, 60) + "..." : text;
-                throw new InvalidDataException(
+                AppLogging.Default.LogError(
                     $"{scriptName}: entry {entryNumber} would break the TJS syntax " +
                     (segment.IsLiteral
                         ? "(unescaped quote inside the string; use \\\" or the other quote style): "
                         : "(it must remain a single '+' concatenation with balanced quotes and parentheses): ") +
                     preview.Replace("\r", "").Replace("\n", " "));
+                return false;
             }
+
+            return true;
         }
 
         private const string YamlFolderRequired =
