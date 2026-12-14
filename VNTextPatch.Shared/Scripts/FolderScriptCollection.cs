@@ -233,7 +233,10 @@ namespace VNTextPatch.Shared.Scripts
             get;
         }
 
-        private static bool IsSupportedFile(string path)
+        public bool HasValidExtension(string scriptName) =>
+            Path.GetExtension(scriptName).Equals(Extension, StringComparison.OrdinalIgnoreCase);
+
+        public static bool HasSupportedExtension(string path)
         {
             var extension = Path.GetExtension(path);
             return IsSupportedExtension(extension);
@@ -286,7 +289,7 @@ namespace VNTextPatch.Shared.Scripts
                     IsSameOrWithinDirectory(fullSourcePath, destinationRoot, pathComparison))
                     continue;
 
-                if (IsSupportedExtension(Path.GetExtension(fullSourcePath))) continue;
+                if (HasSupportedExtension(fullSourcePath)) continue;
 
                 string relativePath = Path.GetRelativePath(sourceRoot, fullSourcePath);
                 if (Path.IsPathRooted(relativePath) ||

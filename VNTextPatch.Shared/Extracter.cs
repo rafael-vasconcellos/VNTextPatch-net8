@@ -46,11 +46,11 @@ namespace VNTextPatch.Shared
             var inputLocation = new ScriptLocation(_inputCollection, inputScriptName);
             var textLocation = new ScriptLocation(_textCollection, textScriptName);
 
+            // input and output use the same script (ybn, ks, etc.)
             var inputCollection = _inputCollection as FolderScriptCollection;
-
-            var inputScript = inputCollection is null
-                ? _inputCollection.GetTemporaryScript()
-                : FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
+            var inputScript = _inputCollection.GetTemporaryScript();
+            if (inputCollection is not null && !inputCollection.HasValidExtension(inputScriptName))
+                inputScript = FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
 
             inputScript.Load(inputLocation);
             if (inputScript is StructuredScriptData structured && structured.SupportsStructuredData)
@@ -58,11 +58,6 @@ namespace VNTextPatch.Shared
                 structured.TryExportStructuredData(textLocation, inputLocation);
                 return;
             }
-            else if (inputCollection is not null &&
-                !Path.GetExtension(inputScriptName).Equals(
-                    inputCollection.Extension,
-                    StringComparison.OrdinalIgnoreCase))
-                return;
 
             List<ScriptString> strings = inputScript.GetStrings().ToList();
 

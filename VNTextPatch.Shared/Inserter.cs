@@ -64,11 +64,11 @@ namespace VNTextPatch.Shared
 
             // input and output use the same script (ybn, ks, etc.)
             var inputCollection = _inputCollection as FolderScriptCollection;
-            var inputOutputScript = inputCollection is null
-                ? _inputCollection.GetTemporaryScript()
-                : FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
-            inputOutputScript.Load(inputLocation);
+            var inputOutputScript = _inputCollection.GetTemporaryScript();
+            if (inputCollection is not null && !inputCollection.HasValidExtension(inputScriptName))
+                inputOutputScript = FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
 
+            inputOutputScript.Load(inputLocation);
             if (inputOutputScript is StructuredScriptData structured && 
                 structured.SupportsStructuredData)
             {
@@ -79,11 +79,6 @@ namespace VNTextPatch.Shared
                 structured.ImportStructuredData(textLocation, outputLocation);
                 return;
             }
-            else if (inputCollection is not null &&
-                !Path.GetExtension(inputScriptName).Equals(
-                    inputCollection.Extension,
-                    StringComparison.OrdinalIgnoreCase))
-                return;
 
             else if (!_textCollection.Exists(textScriptName))
             {
@@ -96,9 +91,11 @@ namespace VNTextPatch.Shared
             List<ScriptString> strings = _textScript.GetStrings().ToList();
             int inputCount = _inputCollection.GetMessageStrings(inputScriptName).Count;
             int textCount = strings.Count(s => s.Type == ScriptStringType.Message);
+
+            if (strings.Count == 0) return;
+
             Logger.LogInformation($"{inputScriptName}: {(float)textCount / inputCount:P2} ({textCount})");
             Translated += textCount; Total += inputCount;
-
             _outputCollection.Add(outputScriptName);
             inputOutputScript.WritePatched(strings, outputLocation);
         }
