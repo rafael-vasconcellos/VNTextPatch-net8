@@ -75,10 +75,9 @@ namespace VNTextPatch.Shared
                 {
                     // Begin with the original binary so any fields not represented
                     // in the editable JSON remain byte-for-byte intact.
-                    Console.WriteLine("Importing structured data...");
+                    Console.WriteLine($"{inputScriptName}: Importing structured data...");
                     _outputCollection.Add(outputScriptName, inputLocation);
                     structured.ImportStructuredData(textLocation, outputLocation);
-                    Logger.LogInformation($"{inputScriptName} -> {outputScriptName}: structured metadata applied");
                     return;
                 }
                 else if (!_textCollection.Exists(textScriptName))

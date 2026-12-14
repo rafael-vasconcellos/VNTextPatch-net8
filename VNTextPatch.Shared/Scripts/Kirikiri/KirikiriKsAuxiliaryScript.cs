@@ -102,14 +102,7 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
                     StringComparison.Ordinal))
                 .Value;
 
-            if (entries == null)
-            {
-                if (_segments.Count == 0) return;
-                AppLogging.Default.LogWarning(
-                    $"{source.ScriptNameWithoutExtension}: no labeled entries were found in the YAML data.");
-                return;
-            }
-
+            if (entries == null) return;
             if (entries.Count != _segments.Count)
             {
                 throw new InvalidDataException(
@@ -165,7 +158,10 @@ namespace VNTextPatch.Shared.Scripts.Kirikiri
 
             string legacyPath = source.ToFilePath();
             if (!File.Exists(legacyPath))
+            {
+                AppLogging.Default.LogWarning($"{structuredPath} does not exists");
                 yield break;
+            }
 
             yield return new KeyValuePair<string, List<YamlEntry>>(
                 source.ScriptNameWithoutExtension,
