@@ -82,19 +82,25 @@ namespace VNTextPatch.Shared
 
             else if (!_textCollection.Exists(textScriptName))
             {
-                _outputCollection.Add(inputScriptName, new ScriptLocation(_inputCollection, inputScriptName));
+                _outputCollection.Add(outputScriptName, new ScriptLocation(_inputCollection, inputScriptName));
                 AddInputScriptMessageCount(inputScriptName);
                 return;
             }
 
             _textScript.Load(textLocation);
             List<ScriptString> strings = _textScript.GetStrings().ToList();
+
+            if (strings.Count == 0)
+            {
+                _outputCollection.Add(outputScriptName, inputLocation);
+                AddInputScriptMessageCount(inputScriptName);
+                return;
+            }
+
             int inputCount = _inputCollection.GetMessageStrings(inputScriptName).Count;
             int textCount = strings.Count(s => s.Type == ScriptStringType.Message);
-
-            if (strings.Count == 0) return;
-
             Logger.LogInformation($"{inputScriptName}: {(float)textCount / inputCount:P2} ({textCount})");
+
             Translated += textCount; Total += inputCount;
             _outputCollection.Add(outputScriptName);
             inputOutputScript.WritePatched(strings, outputLocation);

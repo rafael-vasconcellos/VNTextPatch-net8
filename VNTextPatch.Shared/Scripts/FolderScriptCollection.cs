@@ -232,8 +232,15 @@ namespace VNTextPatch.Shared.Scripts
             get;
         }
 
-        public bool HasValidExtension(string scriptName) =>
-            Path.GetExtension(scriptName).Equals(Extension, StringComparison.OrdinalIgnoreCase);
+        public bool HasValidExtension(string scriptName)
+        {
+            var expected = GetTemporaryScript().Extension;
+
+            // Script de formato sem extensão própria: o formato forçado vale para qualquer arquivo.
+            if (string.IsNullOrEmpty(expected)) return true;
+
+            return Path.GetExtension(scriptName).Equals(expected, StringComparison.OrdinalIgnoreCase);
+        }
 
         public static bool HasSupportedExtension(string path)
         {
