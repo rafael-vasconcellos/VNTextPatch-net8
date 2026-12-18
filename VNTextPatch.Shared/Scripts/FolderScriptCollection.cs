@@ -320,7 +320,15 @@ namespace VNTextPatch.Shared.Scripts
             }
         }
 
-        private static bool IsSameOrWithinDirectory(
+        public static bool IsSameOrWithinDirectory(string path, string directory)
+        {
+            StringComparison pathComparison = OperatingSystem.IsWindows()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            return IsSameOrWithinDirectory(path, directory, pathComparison);
+        }
+
+        public static bool IsSameOrWithinDirectory(
             string path,
             string directory,
             StringComparison comparison)

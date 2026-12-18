@@ -113,6 +113,9 @@ namespace VNTextPatch
             if (!TryParseLocalPath(inputPath, options.Format, out inputLocation))
                 return;
 
+            if (FolderScriptCollection.IsSameOrWithinDirectory(outputPath, inputPath))
+                throw new InvalidOperationException($"{outputPath} is within {inputPath}");
+
             if (!Directory.Exists(outputPath) && IsValidDirectoryPath(outputPath)) 
                 Directory.CreateDirectory(outputPath);
 
