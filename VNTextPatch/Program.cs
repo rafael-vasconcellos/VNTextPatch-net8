@@ -235,7 +235,7 @@ namespace VNTextPatch
                 if (inputLocation.ScriptName != null)
                     throw new ArgumentException("Input path and script path must be of the same type (file or folder).");
 
-                FolderScriptCollection collection = FolderScriptCollection.Create(textPath, extension: GlobalVariables.OutputFormat);
+                FolderScriptCollection collection = FolderScriptCollection.Build(textPath, extension: GlobalVariables.OutputFormat);
                 return new ScriptLocation(collection: collection, scriptName: null);
             }
 

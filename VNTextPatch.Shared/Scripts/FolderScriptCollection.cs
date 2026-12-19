@@ -76,33 +76,6 @@ namespace VNTextPatch.Shared.Scripts
             Format = format;
         }
 
-        public static FolderScriptCollection Create(
-            string folderPath, string? format = null)
-        {
-            string? firstFilePath = Directory.EnumerateFiles(folderPath, "*", SearchOption.AllDirectories)
-                .FirstOrDefault(f => IsSupportedExtension(Path.GetExtension(f)));
-            string extension = firstFilePath != null? 
-                Path.GetExtension(firstFilePath).ToLower() : GlobalVariables.OutputFormat;
-
-            return Create(folderPath, extension, format);
-        }
-
-        /// <summary>
-        /// Creates the appropriate folder collection for a directory.
-        /// Specialized collections are selected here so callers do not need
-        /// to know about engine-specific collection implementations.
-        /// </summary>
-        public static FolderScriptCollection Create(
-            string folderPath, string extension, string? format = null)
-        {
-            /* if (YurisFolderScriptCollection.IsApplicable(folderPath, format) 
-                && Path.GetRelativePath(Directory.GetCurrentDirectory(), folderPath)
-                    .EndsWith("yuris", StringComparison.OrdinalIgnoreCase) )
-                return new YurisFolderScriptCollection(folderPath, format); */
-
-            return new FolderScriptCollection(folderPath, extension, format);
-        }
-
         /// <summary>
         /// Creates a folder collection for a single file path. YU-RIS detection
         /// is limited to .ybn files so unrelated files in the same game folder
@@ -115,9 +88,32 @@ namespace VNTextPatch.Shared.Scripts
                 throw new ArgumentException($"Could not determine folder for {filePath}.", nameof(filePath));
             string extension = Path.GetExtension(filePath);
 
-            if (extension.Equals(".ybn", StringComparison.OrdinalIgnoreCase) &&
-                YurisFolderScriptCollection.IsApplicable(folderPath, format))
-                return new YurisFolderScriptCollection(folderPath, format);
+            return Build(folderPath, extension, format);
+        }
+
+        public static FolderScriptCollection Create(
+            string folderPath, string? format = null)
+        {
+            string? firstFilePath = Directory.EnumerateFiles(folderPath, "*", SearchOption.AllDirectories)
+                .FirstOrDefault(f => IsSupportedExtension(Path.GetExtension(f)));
+            string extension = firstFilePath != null? 
+                Path.GetExtension(firstFilePath).ToLower() : GlobalVariables.OutputFormat;
+
+            return Build(folderPath, extension, format);
+        }
+
+        /// <summary>
+        /// Creates the appropriate folder collection for a directory.
+        /// Specialized collections are selected here so callers do not need
+        /// to know about engine-specific collection implementations.
+        /// </summary>
+        public static FolderScriptCollection Build(
+            string folderPath, string extension, string? format = null)
+        {
+            /* if (YurisFolderScriptCollection.IsApplicable(folderPath, format) 
+                && Path.GetRelativePath(Directory.GetCurrentDirectory(), folderPath)
+                    .EndsWith("yuris", StringComparison.OrdinalIgnoreCase) )
+                return new YurisFolderScriptCollection(folderPath, format); */
 
             return new FolderScriptCollection(folderPath, extension, format);
         }
@@ -129,7 +125,7 @@ namespace VNTextPatch.Shared.Scripts
         public virtual FolderScriptCollection CreateSibling(string folderPath)
         {
             Directory.CreateDirectory(folderPath);
-            return new FolderScriptCollection(folderPath, Extension, Format);
+            return Build(folderPath, Extension, Format);
         }
 
         /// <summary>
@@ -146,7 +142,8 @@ namespace VNTextPatch.Shared.Scripts
         public IScript GetTemporaryScript()
         {
             if (Format != null) return GetTemporaryScriptByFormat(Format);
-            return GetTemporaryScriptByExtension(Extension);
+            else if (!string.IsNullOrEmpty(Extension)) return GetTemporaryScriptByExtension(Extension);
+            return GetTemporaryScriptByFolderPath(FolderPath);
         }
 
         public static IScript GetTemporaryScriptByFormat(string format)
@@ -160,6 +157,16 @@ namespace VNTextPatch.Shared.Scripts
         {
             var script = TemporaryScripts.FirstOrDefault(f => !string.IsNullOrEmpty(f.Extension) && f.Extension.Equals(extension, StringComparison.InvariantCultureIgnoreCase));
             return script ?? throw new NotSupportedException($"Extension {extension} is not supported");
+        }
+
+        public static IScript GetTemporaryScriptByFolderPath(string folderPath)
+        {
+            string firstFilePath = Directory.EnumerateFiles(folderPath, "*", SearchOption.AllDirectories)
+                .FirstOrDefault(f => IsSupportedExtension(Path.GetExtension(f)))
+                    ?? throw new InvalidOperationException($"{folderPath} is empty");
+            string extension = Path.GetExtension(firstFilePath).ToLower();
+            
+            return GetTemporaryScriptByExtension(extension);
         }
 
         public virtual IEnumerable<string> Scripts
