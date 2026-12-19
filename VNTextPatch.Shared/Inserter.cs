@@ -108,7 +108,13 @@ namespace VNTextPatch.Shared
 
         public void InsertAll()
         {
-            foreach (string inputScriptName in _inputCollection.Scripts)
+            foreach (string inputScriptName in _inputCollection.Scripts
+                .Where(script =>
+                {
+                    if (_textCollection is FolderScriptCollection textCollection)
+                        return !Path.GetExtension(script).Equals(textCollection.Extension, StringComparison.OrdinalIgnoreCase);
+                    return true;
+                }))
             {
                 string textScriptName;
                 if (!string.IsNullOrEmpty(_inputCollection.GetTemporaryScript().Extension))

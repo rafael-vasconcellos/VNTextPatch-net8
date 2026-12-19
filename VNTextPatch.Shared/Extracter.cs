@@ -86,7 +86,13 @@ namespace VNTextPatch.Shared
         public void ExtractAll()
         {
             Logger.LogInformation("Extracting to local path");
-            foreach (string inputScriptName in _inputCollection.Scripts)
+            foreach (string inputScriptName in _inputCollection.Scripts
+                .Where(script =>
+                {
+                    if (_textCollection is FolderScriptCollection textCollection)
+                        return !Path.GetExtension(script).Equals(textCollection.Extension, StringComparison.OrdinalIgnoreCase);
+                    return true;
+                }))
             {
 
                 try
