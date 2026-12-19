@@ -108,7 +108,7 @@ namespace VNTextPatch.Shared.Scripts
         /// to know about engine-specific collection implementations.
         /// </summary>
         public static FolderScriptCollection Build(
-            string folderPath, string extension, string? format = null)
+            string folderPath, string? extension, string? format = null)
         {
             /* if (YurisFolderScriptCollection.IsApplicable(folderPath, format) 
                 && Path.GetRelativePath(Directory.GetCurrentDirectory(), folderPath)
@@ -146,6 +146,15 @@ namespace VNTextPatch.Shared.Scripts
             return GetTemporaryScriptByFolderPath(FolderPath);
         }
 
+        public IScript GetTemporaryScriptFor(string scriptName) => 
+            GetTemporaryScript(Path.GetExtension(scriptName), Format);
+
+        public static IScript GetTemporaryScript(string extension, string? format = null)
+        {
+            if (format != null) return GetTemporaryScriptByFormat(format);
+            return GetTemporaryScriptByExtension(extension);
+        }
+
         public static IScript GetTemporaryScriptByFormat(string format)
         {
             string typeName = format + "Script";
@@ -175,7 +184,12 @@ namespace VNTextPatch.Shared.Scripts
             {
                 return Directory.EnumerateFiles(FolderPath, "*", SearchOption.AllDirectories)
                     .Select(f => Path.GetRelativePath(Name, f))
-                    .Where(f => IsSupportedExtension(Path.GetExtension(f)));
+                    .Where(f =>
+                    {
+                        string ext = Path.GetExtension(f);
+                        return IsSupportedExtension(ext) 
+                            && (Extension.Length == 0 || ext.Equals(Extension, StringComparison.OrdinalIgnoreCase));
+                    });
             }
         }
 
@@ -237,16 +251,6 @@ namespace VNTextPatch.Shared.Scripts
         public string? Format
         {
             get;
-        }
-
-        public bool HasValidExtension(string scriptName)
-        {
-            var expected = GetTemporaryScript().Extension;
-
-            // Script de formato sem extensão própria: o formato forçado vale para qualquer arquivo.
-            if (string.IsNullOrEmpty(expected)) return true;
-
-            return Path.GetExtension(scriptName).Equals(expected, StringComparison.OrdinalIgnoreCase);
         }
 
         public static bool HasSupportedExtension(string path)

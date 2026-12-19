@@ -71,7 +71,7 @@ namespace VNTextPatch
                 Directory.CreateDirectory(textPath);
 
             ScriptLocation textLocation = GetLocalTextScriptLocation(inputLocation, textPath);
-            Extracter extracter = new Extracter(inputLocation.Collection, textLocation.Collection);
+            Extracter extracter = new Extracter((FolderScriptCollection)inputLocation.Collection, textLocation.Collection);
             try
             {
                 
@@ -135,7 +135,7 @@ namespace VNTextPatch
                 if (inputLocation.ScriptName != null)
                 {
                     ScriptLocation outputLocation = CreateOutputLocation(inputLocation, outputPath);
-                    inserter = new Inserter(inputLocation.Collection, textLocation.Collection, outputLocation.Collection);
+                    inserter = new Inserter((FolderScriptCollection)inputLocation.Collection, textLocation.Collection, outputLocation.Collection);
                     inserter.InsertOne(inputLocation.ScriptName, textLocation.ScriptName, outputLocation.ScriptName);
                 }
                 else
@@ -196,7 +196,7 @@ namespace VNTextPatch
             {
                 textScriptName = Path.GetFileNameWithoutExtension(inputPath);
                 ScriptLocation outputLocation = CreateOutputLocation(inputLocation, outputPath);
-                inserter = new Inserter(inputLocation.Collection, textCollection, outputLocation.Collection);
+                inserter = new Inserter((FolderScriptCollection)inputLocation.Collection, textCollection, outputLocation.Collection);
                 inserter.InsertOne(inputLocation.ScriptName, textScriptName, outputLocation.ScriptName);
             }
             else
@@ -284,7 +284,7 @@ namespace VNTextPatch
                     return false;
                 }
 
-                FolderScriptCollection collection = FolderScriptCollection.Create(path, format);
+                FolderScriptCollection collection = FolderScriptCollection.Build(path, null, format);
                 location = new ScriptLocation(collection: collection, scriptName: null);
                 return true;
             }

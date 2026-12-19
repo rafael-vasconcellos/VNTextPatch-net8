@@ -10,14 +10,14 @@ namespace VNTextPatch.Shared
     public class Extracter
     {
         private static readonly ILogger Logger = AppLogging.Default;
-        private readonly IScriptCollection _inputCollection;
+        private readonly FolderScriptCollection _inputCollection;
         private readonly IScriptCollection _textCollection;
 
         // on extraction, the input script provides the strings of each file with `GetStrings()` (no args), 
         // that's why it needs to be reloaded at each iteration. while `WritePatched` can be stateless.
         private readonly IScript _textScript;
 
-        public Extracter(IScriptCollection inputCollection, IScriptCollection textCollection)
+        public Extracter(FolderScriptCollection inputCollection, IScriptCollection textCollection)
         {
             _inputCollection = inputCollection;
             _textCollection = textCollection;
@@ -47,11 +47,7 @@ namespace VNTextPatch.Shared
             var textLocation = new ScriptLocation(_textCollection, textScriptName);
 
             // input and output use the same script (ybn, ks, etc.)
-            var inputCollection = _inputCollection as FolderScriptCollection;
-            var inputScript = _inputCollection.GetTemporaryScript();
-            if (inputCollection is not null && !inputCollection.HasValidExtension(inputScriptName))
-                inputScript = FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
-
+            var inputScript = _inputCollection.GetTemporaryScriptFor(inputScriptName);
             inputScript.Load(inputLocation);
             if (inputScript is StructuredScriptData structured && structured.SupportsStructuredData)
             {
@@ -98,7 +94,7 @@ namespace VNTextPatch.Shared
                 try
                 {
                     string textScriptName;
-                    if (!string.IsNullOrEmpty(_inputCollection.GetTemporaryScript().Extension))
+                    if (!string.IsNullOrEmpty(_inputCollection.GetTemporaryScriptFor(inputScriptName).Extension))
                         textScriptName = Path.ChangeExtension(inputScriptName, _textScript.Extension);
                     else
                         textScriptName = inputScriptName + _textScript.Extension;
