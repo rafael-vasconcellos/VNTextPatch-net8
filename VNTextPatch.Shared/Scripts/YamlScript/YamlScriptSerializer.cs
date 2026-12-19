@@ -18,6 +18,22 @@ namespace VNTextPatch.Shared.Scripts
     {
         private static readonly Encoding Utf8WithoutBom = new UTF8Encoding(false);
 
+        private const string LabeledScriptHeader =
+            "# VNTextPatch YAML script\n" +
+            "#\n" +
+            "# This file contains the text entries for one or more game scripts.\n" +
+            "# Each root key identifies a script and maps to a list of text entries.\n" +
+            "#\n" +
+            "# Each entry must contain exactly one of the following fields:\n" +
+            "#   text: Original text extracted from the game.\n" +
+            "#   updated_text: Replacement text to use in the patched game.\n" +
+            "#\n" +
+            "# Edit the value of 'updated_text' to provide replacement text.\n" +
+            "# Keep the script names and the order of entries unchanged.\n" +
+            "#\n" +
+            "# Lines beginning with '#' are comments and are ignored by VNTextPatch.\n" +
+            "#\n";
+
         public static bool HasYamlExtension(string path)
         {
             string extension = Path.GetExtension(path);
@@ -130,10 +146,7 @@ namespace VNTextPatch.Shared.Scripts
 
         public static void WriteLabeledScript(string path, string scriptName, IReadOnlyList<YamlEntry> entries)
         {
-            WriteFile(
-                path, 
-                SerializeLabeledScript(scriptName, entries)
-            );
+            WriteLabeledFile(path, SerializeLabeledScript(scriptName, entries));
         }
 
         public static bool UpdateLabeledScript(string path, string scriptName, IReadOnlyList<YamlEntry> entries, bool overwrite = true)
@@ -174,13 +187,18 @@ namespace VNTextPatch.Shared.Scripts
                 root.Children[existingKey] = sequence;
             else return false;
 
-            WriteFile(path, Emit(yaml));
+            WriteLabeledFile(path, Emit(yaml));
             return true;
         }
 
         public static void WriteFile(string path, string yaml)
         {
             File.WriteAllText(path, yaml, Utf8WithoutBom);
+        }
+
+        private static void WriteLabeledFile(string path, string yaml)
+        {
+            WriteFile(path, LabeledScriptHeader + "\n" + yaml);
         }
 
         private static YamlStream LoadStream(TextReader reader, string sourceName)
