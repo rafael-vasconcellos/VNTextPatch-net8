@@ -10,7 +10,7 @@ namespace VNTextPatch.Shared
     public class Inserter
     {
         private static readonly ILogger Logger = AppLogging.Default;
-        private readonly IScriptCollection _inputCollection;
+        private readonly FolderScriptCollection _inputCollection;
         private readonly IScriptCollection _textCollection;
         private readonly IScriptCollection _outputCollection;
 
@@ -19,7 +19,7 @@ namespace VNTextPatch.Shared
         private int Translated = 0;
         private int Total = 0;
 
-        public Inserter(IScriptCollection inputCollection, IScriptCollection textCollection, IScriptCollection outputCollection)
+        public Inserter(FolderScriptCollection inputCollection, IScriptCollection textCollection, IScriptCollection outputCollection)
         {
             _inputCollection = inputCollection;
             _textCollection = textCollection;
@@ -63,11 +63,7 @@ namespace VNTextPatch.Shared
             var outputLocation = new ScriptLocation(_outputCollection, outputScriptName);
 
             // input and output use the same script (ybn, ks, etc.)
-            var inputCollection = _inputCollection as FolderScriptCollection;
-            var inputOutputScript = _inputCollection.GetTemporaryScript();
-            if (inputCollection is not null && !inputCollection.HasValidExtension(inputScriptName))
-                inputOutputScript = FolderScriptCollection.GetTemporaryScriptByExtension(Path.GetExtension(inputScriptName));
-
+            var inputOutputScript = _inputCollection.GetTemporaryScriptFor(inputScriptName);
             inputOutputScript.Load(inputLocation);
             if (inputOutputScript is StructuredScriptData structured && 
                 structured.SupportsStructuredData)
@@ -97,7 +93,7 @@ namespace VNTextPatch.Shared
                 return;
             }
 
-            int inputCount = _inputCollection.GetMessageStrings(inputScriptName).Count;
+            int inputCount = CountInputMessages(inputScriptName);
             int textCount = strings.Count(s => s.Type == ScriptStringType.Message);
             Logger.LogInformation($"{inputScriptName}: {(float)textCount / inputCount:P2} ({textCount})");
 
@@ -117,7 +113,7 @@ namespace VNTextPatch.Shared
                 }))
             {
                 string textScriptName;
-                if (!string.IsNullOrEmpty(_inputCollection.GetTemporaryScript().Extension))
+                if (!string.IsNullOrEmpty(_inputCollection.GetTemporaryScriptFor(inputScriptName).Extension))
                     textScriptName = Path.ChangeExtension(inputScriptName, _textScript.Extension);
                 else
                     textScriptName = inputScriptName + _textScript.Extension;
@@ -133,11 +129,16 @@ namespace VNTextPatch.Shared
             }
         }
 
+        private int CountInputMessages(string scriptName)
+        {
+            var inputOutputScript = _inputCollection.GetTemporaryScriptFor(scriptName);
+            inputOutputScript.Load(new ScriptLocation(_inputCollection, scriptName));
+            return inputOutputScript.GetStrings().Count(s => s.Type == ScriptStringType.Message);
+        }
+
         private void AddInputScriptMessageCount(string scriptName)
         {
-            var inputOutputScript = _inputCollection.GetTemporaryScript();
-            inputOutputScript.Load(new ScriptLocation(_inputCollection, scriptName));
-            var total = inputOutputScript.GetStrings().Count(s => s.Type == ScriptStringType.Message);
+            var total = CountInputMessages(scriptName);
             Statistics?.Total += total;
             Total += total;
         }
