@@ -20,9 +20,17 @@ using VNTextPatch.Shared.Scripts.Yuris;
 
 namespace VNTextPatch.Shared.Scripts
 {
+    public record FolderScriptCollectionInit(
+        string? FolderPath,
+        string? Extension,
+        string? FilePath,
+        string? Format
+    );
+
     public class FolderScriptCollection : IScriptCollection
     {
         private static readonly IScript[] TemporaryScripts;
+        private readonly HashSet<string> _scripts = new();
 
         static FolderScriptCollection()
         {
@@ -66,14 +74,17 @@ namespace VNTextPatch.Shared.Scripts
                 };
         }
 
-        public FolderScriptCollection(string folderPath, string? extension, string? format = null)
+        public FolderScriptCollection(FolderScriptCollectionInit init)
         {
-            if (!Directory.Exists(folderPath))
-                Directory.CreateDirectory(folderPath);
+            if (init.FolderPath == null && init.FilePath == null) throw new InvalidDataException();
+            var folderPath = init.FolderPath ?? Path.GetDirectoryName(init.FilePath) ?? 
+                throw new InvalidDataException();
+            if (init.FilePath != null) _scripts.Add(Path.GetRelativePath(folderPath, init.FilePath));
+            if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
 
             FolderPath = folderPath;
-            Extension = extension ?? string.Empty;
-            Format = format;
+            Extension = init.Extension ?? Path.GetExtension(init.FilePath) ?? string.Empty;
+            Format = init.Format;
         }
 
         /// <summary>
@@ -88,7 +99,8 @@ namespace VNTextPatch.Shared.Scripts
                 throw new ArgumentException($"Could not determine folder for {filePath}.", nameof(filePath));
             string extension = Path.GetExtension(filePath);
 
-            return Build(folderPath, extension, format);
+            return new FolderScriptCollection(
+                new FolderScriptCollectionInit(folderPath, extension, filePath, format));
         }
 
         public static FolderScriptCollection Create(
@@ -115,7 +127,8 @@ namespace VNTextPatch.Shared.Scripts
                     .EndsWith("yuris", StringComparison.OrdinalIgnoreCase) )
                 return new YurisFolderScriptCollection(folderPath, format); */
 
-            return new FolderScriptCollection(folderPath, extension, format);
+            return new FolderScriptCollection(
+                new FolderScriptCollectionInit(folderPath, extension, null, format));
         }
 
         /// <summary>
@@ -182,6 +195,8 @@ namespace VNTextPatch.Shared.Scripts
         {
             get
             {
+                if (_scripts.Count > 0) return _scripts;
+
                 return Directory.EnumerateFiles(FolderPath, "*", SearchOption.AllDirectories)
                     .Select(f => Path.GetRelativePath(Name, f))
                     .Where(f =>

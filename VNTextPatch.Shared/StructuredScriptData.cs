@@ -30,7 +30,7 @@ namespace VNTextPatch.Shared
         public virtual IScriptCollection GetCollection(string scriptName, string folderPath)
         {
             //var collectionPath = Path.Combine(folderPath, Path.GetDirectoryName(scriptName) ?? "");
-            return new FolderScriptCollection(folderPath, TargetExtension);
+            return FolderScriptCollection.Build(folderPath, TargetExtension);
         }
 
         public virtual void TryExportStructuredData(ScriptLocation destination, ScriptLocation source)

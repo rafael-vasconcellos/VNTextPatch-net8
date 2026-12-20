@@ -32,14 +32,15 @@ namespace VNTextPatch.Shared.Scripts.Yuris
         }
 
         public YurisFolderScriptCollection(string folderPath, string? format = null)
-            : base(folderPath, ".ybn", format)
+            : base(new FolderScriptCollectionInit(folderPath, ".ybn", null, format))
         {
             TextEncoding = new YurisEncoding(folderPath);
             _scriptList = new YurisScriptList();
 
             // Load the index through a plain collection: resolving the index
             // itself must not recurse through the YSTL logical-path mapping.
-            var indexCollection = new FolderScriptCollection(folderPath, ".ybn", format);
+            var indexCollection = new FolderScriptCollection(
+                new FolderScriptCollectionInit(folderPath, ".ybn", null, format));
             _scriptList.Load(new ScriptLocation(indexCollection, IndexFileName));
 
             _entries = new Dictionary<string, YurisScriptListEntry>(
