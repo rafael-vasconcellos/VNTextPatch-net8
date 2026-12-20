@@ -28,10 +28,11 @@ namespace VNTextPatch.Shared.Scripts
             "#   text: Original text extracted from the game.\n" +
             "#   updated_text: Replacement text to use in the patched game.\n" +
             "#\n" +
-            "# Edit the value of 'updated_text' to provide replacement text.\n" +
+            "# To translate an entry, rename its field from 'text' to 'updated_text'.\n" +
+            "# Entries left as 'text' are not applied.\n" +
             "# Keep the script names and the order of entries unchanged.\n" +
             "#\n" +
-            "# Lines beginning with '#' are comments and are ignored by VNTextPatch.\n" +
+            "# Lines beginning with '#' are comments and are ignored.\n" +
             "#\n";
 
         public static bool HasYamlExtension(string path)
