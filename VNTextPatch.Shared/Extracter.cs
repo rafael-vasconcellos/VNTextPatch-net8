@@ -103,7 +103,7 @@ namespace VNTextPatch.Shared
                 }
                 catch (Exception ex)
                 {
-                    Console.Error.Write("Error when parsing " + inputScriptName + " : " + ex);
+                    Logger.LogError("Error when parsing " + inputScriptName + " : " + ex);
                 }
             }
 
