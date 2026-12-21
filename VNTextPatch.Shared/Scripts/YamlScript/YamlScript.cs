@@ -31,7 +31,7 @@ namespace VNTextPatch.Shared.Scripts
             else throw new InvalidOperationException("Unsuported collection");
 
             List<YamlEntry>? entries = _collection.TryGetEntries(location.ScriptName);
-            _entries = entries ?? _entries;
+            _entries = entries ?? [];
         }
 
         public IEnumerable<ScriptString> GetStrings()
@@ -126,7 +126,7 @@ namespace VNTextPatch.Shared.Scripts
             var newEntries = existingFile != null?
                 entries.Select((entry, i) => i<existingFile.Count? existingFile[i] : entry).ToList()
                 : entries;
-            _collection!.SetEntries(location.ScriptNameWithoutExtension, newEntries);
+            _collection!.SetEntries(location.ScriptName, newEntries);
             if (location.Collection is FolderScriptCollection _) _collection.Save();
         }
     }

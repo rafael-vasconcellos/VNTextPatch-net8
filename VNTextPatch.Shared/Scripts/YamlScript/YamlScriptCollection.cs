@@ -74,12 +74,12 @@ namespace VNTextPatch.Shared.Scripts
 
         public bool Exists(string scriptName)
         {
-            return _scripts.ContainsKey(Path.GetFileNameWithoutExtension(scriptName));
+            return _scripts.ContainsKey(Key(scriptName));
         }
 
         public void Add(string scriptName)
         {
-            SetEntries(Path.GetFileNameWithoutExtension(scriptName), new List<YamlEntry>());
+            SetEntries(scriptName, new List<YamlEntry>());
         }
 
         public void Add(string scriptName, ScriptLocation copyFrom)
@@ -104,14 +104,26 @@ namespace VNTextPatch.Shared.Scripts
                 File.Delete(Name);
         }
 
+        // Script names reach the collection both with the ".yaml" extension (text
+        // script names built by Extracter/Inserter) and without it (single-file mode).
+        // Only that suffix is stripped, so dotted base names such as "scene.01" stay intact.
+        private static string Key(string scriptName)
+        {
+            return scriptName.EndsWith(".yaml", StringComparison.OrdinalIgnoreCase)
+                ? scriptName[..^".yaml".Length]
+                : scriptName;
+        }
+
         internal List<YamlEntry> GetEntries(string scriptName)
         {
             if (string.IsNullOrEmpty(scriptName))
                 throw new Exception("Argument is empty.");
-            if (!_scripts.ContainsKey(scriptName))
+
+            string scriptKey = Key(scriptName);
+            if (!_scripts.ContainsKey(scriptKey))
                 throw new Exception($"Script '{scriptName}' was not found.");
 
-            return _scripts[scriptName];
+            return _scripts[scriptKey];
         }
 
         internal List<YamlEntry>? TryGetEntries(string scriptName)
@@ -127,10 +139,11 @@ namespace VNTextPatch.Shared.Scripts
 
         internal void SetEntries(string scriptName, List<YamlEntry> entries)
         {
-            if (!_scripts.ContainsKey(scriptName))
-                _scriptNames.Add(scriptName);
+            var scriptKey = Key(scriptName);
+            if (!_scripts.ContainsKey(scriptKey))
+                _scriptNames.Add(scriptKey);
 
-            _scripts[scriptName] = entries;
+            _scripts[scriptKey] = entries;
             _isDirty = true;
         }
 
