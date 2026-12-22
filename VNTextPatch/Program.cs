@@ -14,6 +14,8 @@ namespace VNTextPatch
     public static class Program
     {
         private static readonly ILogger Logger = AppLogging.Default;
+        public static readonly string Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString()
+            ?? "0.0.0";
         public static void Main(string[] args)
         {
             Options options = Options.Parse(args, out args);
@@ -59,6 +61,8 @@ namespace VNTextPatch
                 PrintUsage();
                 return;
             }
+
+            Console.WriteLine($"\nVNTextPatch v. {Version}\n");
             string inputPath = Path.GetFullPath(args[1]);
             string textPath = Path.GetFullPath(args[2]);
 
@@ -104,6 +108,7 @@ namespace VNTextPatch
                 return;
             }
 
+            Console.WriteLine($"\nVNTextPatch v. {Version}\n");
             string inputPath = Path.GetFullPath(args[1]);
             string textPath = Path.GetFullPath(args[2]);
             string outputPath = Path.GetFullPath(args[3]);
@@ -318,8 +323,7 @@ namespace VNTextPatch
         private static void PrintUsage()
         {
             string? assemblyName = Assembly.GetExecutingAssembly().GetName().Name;
-            string? version = Assembly.GetExecutingAssembly().GetName().Version?.ToString();
-            Console.WriteLine($"VNTextPatch v. {version}");
+            Console.WriteLine($"VNTextPatch v. {Version}");
             Console.WriteLine($"Usage:\n");
 
             Console.WriteLine($"{assemblyName} extractlocal <source> <scripts>");
