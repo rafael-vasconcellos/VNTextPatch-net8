@@ -144,7 +144,10 @@ namespace VNTextPatch.Shared.Scripts
         private IEnumerable<KeyValuePair<string, List<YamlEntry>>> ReadLabeledScripts(
             ScriptLocation source)
         {
-            string structuredPath = Path.Combine(source.ToFolderPath(), StructuredFileName);
+            // The file next to the script wins; the one at the root is the fallback.
+            string localPath = Path.Combine(source.ToFolderPath(), StructuredFileName);
+            string rootPath = Path.Combine(source.ToRootFolderPath(), StructuredFileName);
+            string structuredPath = File.Exists(localPath) ? localPath : rootPath;
             if (File.Exists(structuredPath))
             {
                 foreach (KeyValuePair<string, List<YamlEntry>> item in
