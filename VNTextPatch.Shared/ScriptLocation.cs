@@ -23,14 +23,6 @@ namespace VNTextPatch.Shared
             }
         }
 
-        public string ScriptNameExtension
-        {
-            get
-            {
-                return Path.GetExtension(ScriptName);
-            }
-        }
-
         public string ToFilePath()
         {
             if (Collection is FolderScriptCollection folder)
@@ -39,6 +31,8 @@ namespace VNTextPatch.Shared
             //throw new InvalidOperationException();
             return Collection.Name;
         }
+
+        public override string ToString() => ToRelativePath();
 
         public string ToRelativePath() =>
             Path.GetRelativePath(Directory.GetCurrentDirectory(), ToFilePath());
@@ -49,7 +43,11 @@ namespace VNTextPatch.Shared
                 ?? throw new Exception("Directory is null.");
         }
 
-        public override string ToString() => ToRelativePath();
+        /// <summary>The folder the collection was opened on, not the script's own subfolder.</summary>
+        public string ToRootFolderPath() =>
+            Collection is FolderScriptCollection folder? 
+                folder.FolderPath
+                : ToFolderPath();
 
         // scriptName and filePath are different entities
         public static ScriptLocation Build(
