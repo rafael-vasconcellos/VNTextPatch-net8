@@ -11,9 +11,9 @@ namespace VNTextPatch.Archives
             _archive = ArchiveCollection.GetArchive(Path.GetExtension(filePath));
             _archive.Load(filePath, encriptionKey);
         }
-        public void UnpackLocal(string outputPath, string? pathToExtract)
+        public void UnpackLocal(string? outputPath, string? pathToExtract)
         {
-            _archive.Extract(outputPath, pathToExtract);
+            _archive.Extract(outputPath ?? "output", pathToExtract);
         }
         public void ListFiles(bool recursive = false)
         {

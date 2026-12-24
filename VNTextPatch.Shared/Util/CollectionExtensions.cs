@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace VNTextPatch.Shared.Util
 {
-    internal static class CollectionExtensions
+    public static class CollectionExtensions
     {
         public static T Get<T>(this ArraySegment<T> segment, int index)
         {

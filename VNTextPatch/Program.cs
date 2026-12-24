@@ -47,11 +47,19 @@ namespace VNTextPatch
                     
                     case "unpacklocal":
                         var archive2 = new Archive(args[1], options.EncriptionKey);
-                        archive2.UnpackLocal(args[2], args.Length==4? args[3] : null);
+                        archive2.UnpackLocal(args.GetOrDefault(2), args.Length==4? args[3] : null);
                         break;
                     
                     case "packlocal":
-                        Archive.PackLocal(args[1], args[2], options.EncriptionKey);
+                        string? pathToPack = args.GetOrDefault(1);
+                        string? outputPath = args.GetOrDefault(2);
+                        if (pathToPack == null || outputPath == null)
+                        {
+                            PrintUsage();
+                            return;
+                        }
+
+                        Archive.PackLocal(pathToPack, outputPath, options.EncriptionKey);
                         break;
 
                     case "insertgdocs":
