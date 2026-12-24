@@ -6,14 +6,15 @@ namespace VNTextPatch.Shared
 {
     public struct ScriptLocation
     {
-        public ScriptLocation(IScriptCollection collection, string scriptName)
+        private string? _scriptName;
+        public ScriptLocation(IScriptCollection collection, string? scriptName)
         {
             Collection = collection;
-            ScriptName = scriptName;
+            _scriptName = scriptName;
         }
 
         public IScriptCollection Collection;
-        public string ScriptName;
+        public readonly string ScriptName => _scriptName!;
 
         public string ScriptNameWithoutExtension
         {
@@ -23,31 +24,24 @@ namespace VNTextPatch.Shared
             }
         }
 
-        public string ToFilePath()
-        {
-            if (Collection is FolderScriptCollection folder)
-                return folder.GetFilePath(ScriptName);
-
-            //throw new InvalidOperationException();
-            return Collection.Name;
-        }
-
-        public override string ToString() => ToRelativePath();
+        public string ToFilePath() =>
+            Collection is FolderScriptCollection folder && ScriptName != null
+                ? folder.GetFilePath(ScriptName)
+                : Collection.Name;
 
         public string ToRelativePath() =>
             Path.GetRelativePath(Directory.GetCurrentDirectory(), ToFilePath());
 
-        public string ToFolderPath()
-        {
-            return Path.GetDirectoryName(ToFilePath())
-                ?? throw new Exception("Directory is null.");
-        }
+        public override string ToString() => ToRelativePath();
+
+        public string ToFolderPath() =>
+            Collection is FolderScriptCollection folder && ScriptName == null? 
+                folder.FolderPath : Path.GetDirectoryName(ToFilePath()) ?? throw new Exception("Directory is null.");
 
         /// <summary>The folder the collection was opened on, not the script's own subfolder.</summary>
         public string ToRootFolderPath() =>
             Collection is FolderScriptCollection folder? 
-                folder.FolderPath
-                : ToFolderPath();
+                folder.FolderPath : ToFolderPath();
 
         // scriptName and filePath are different entities
         public static ScriptLocation Build(
