@@ -6,6 +6,8 @@ namespace VNTextPatch.Archives
         private IArchive _archive;
         public Archive(string filePath, string? encriptionKey)
         {
+            if (string.IsNullOrEmpty(filePath)) throw new InvalidOperationException("Archive file path is empty.");
+            else if (!File.Exists(filePath)) throw new InvalidOperationException($"{filePath} doesn't exists");
             _archive = ArchiveCollection.GetArchive(Path.GetExtension(filePath));
             _archive.Load(filePath, encriptionKey);
         }

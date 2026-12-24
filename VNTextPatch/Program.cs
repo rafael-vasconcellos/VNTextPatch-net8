@@ -21,7 +21,7 @@ namespace VNTextPatch
         {
             Console.WriteLine($"\nVNTextPatch v. {Version}\n");
             Options options = Options.Parse(args, out args);
-            if (args.Length == 0 || args.Contains("-h") || args.Contains("--help"))
+            if (args.Contains("-h") || args.Contains("--help") || args.Length < 2)
             {
                 PrintUsage();
                 return;
