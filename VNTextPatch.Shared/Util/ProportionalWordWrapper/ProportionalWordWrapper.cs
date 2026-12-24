@@ -4,11 +4,17 @@ namespace VNTextPatch.Shared.Util
 {
     internal class ProportionalWordWrapper
     {
-        public static readonly ITextMeasurer Default =
-            Build("ProportionalFontName", "ProportionalFontSize", "ProportionalFontBold", "ProportionalLineWidth");
+        public static readonly WordWrapper Default = Create("ProportionalLineWidth");
 
-        public static readonly ITextMeasurer Secondary =
-            Build("ProportionalFontName", "ProportionalFontSize", "ProportionalFontBold", "SecondaryProportionalLineWidth");
+        public static readonly WordWrapper Secondary = Create("SecondaryProportionalLineWidth");
+
+        private static WordWrapper Create(string lineWidthKey)
+        {
+            if (GlobalVariables.WrapColumns is int columns)
+                return new MonospaceWordWrapper(columns);
+
+            return Build("ProportionalFontName", "ProportionalFontSize", "ProportionalFontBold", lineWidthKey);
+        }
 
         public static ITextMeasurer Build(string fontName, string fontSize, string fontBold, string lineWidth)
         {

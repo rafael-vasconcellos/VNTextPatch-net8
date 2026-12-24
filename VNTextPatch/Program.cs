@@ -396,6 +396,11 @@ namespace VNTextPatch
                         case "output":
                             GlobalVariables.OutputFormat = "." + value;
                             break;
+                        case "wrap":
+                            if (!int.TryParse(value, out int columns) || columns <= 0)
+                                throw new ArgumentException($"--wrap expects a positive integer, got '{value}'.");
+                            GlobalVariables.WrapColumns = columns;
+                            break;
                     }
                 }
 
