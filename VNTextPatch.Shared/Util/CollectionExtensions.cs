@@ -32,6 +32,13 @@ namespace VNTextPatch.Shared.Util
             return dict.TryGetValue(key, out var value) ? value : getDefault();
         }
 
+        public static T? GetOrDefault<T>(this T[] array, int index)
+        {
+            return (uint)index < (uint)array.Length
+                ? array[index]
+                : default;
+        }
+
         public static TValue FetchValue<TKey, TValue>(this IDictionary<TKey, TValue> dict, TKey key, Func<TValue> getValue)
         {
             if (!dict.TryGetValue(key, out var value))
