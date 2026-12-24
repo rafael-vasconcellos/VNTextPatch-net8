@@ -18,6 +18,7 @@ namespace VNTextPatch
             ?? "0.0.0";
         public static void Main(string[] args)
         {
+            Console.WriteLine($"\nVNTextPatch v. {Version}\n");
             Options options = Options.Parse(args, out args);
             if (args.Length == 0 || args.Contains("-h") || args.Contains("--help"))
             {
@@ -62,7 +63,6 @@ namespace VNTextPatch
                 return;
             }
 
-            Console.WriteLine($"\nVNTextPatch v. {Version}\n");
             string inputPath = Path.GetFullPath(args[1]);
             string textPath = Path.GetFullPath(args[2]);
 
@@ -108,7 +108,6 @@ namespace VNTextPatch
                 return;
             }
 
-            Console.WriteLine($"\nVNTextPatch v. {Version}\n");
             string inputPath = Path.GetFullPath(args[1]);
             string textPath = Path.GetFullPath(args[2]);
             string outputPath = Path.GetFullPath(args[3]);
@@ -323,7 +322,6 @@ namespace VNTextPatch
         private static void PrintUsage()
         {
             string? assemblyName = Assembly.GetExecutingAssembly().GetName().Name;
-            Console.WriteLine($"VNTextPatch v. {Version}");
             Console.WriteLine($"Usage:\n");
 
             Console.WriteLine($"{assemblyName} extractlocal <source> <scripts>");
